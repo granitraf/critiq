@@ -20,11 +20,11 @@ export const LULU_SANDBOX = process.env.LULU_ENV !== "production";
 const BASE = LULU_SANDBOX ? "https://api.sandbox.lulu.com" : "https://api.lulu.com";
 
 /**
- * The book as Lulu makes it: A5 (5.83 x 8.27 in), full colour, premium
- * quality, paperback (perfect bound), 80# coated white paper, matte cover.
+ * The book as Lulu makes it: A5 (5.83 x 8.27 in), full colour at standard
+ * quality, paperback (perfect bound), 60# uncoated white paper, matte cover.
  * In Lulu's dotted format: trim.ink.quality.binding.paper.finish.
  */
-export const BOOK_PACKAGE = "0583X0827.FC.PRE.PB.080CW444.MXX";
+export const BOOK_PACKAGE = "0583X0827.FC.STD.PB.060UW444.MXX";
 /** A perfect-bound paperback needs at least this many pages; a shorter book is padded with blanks. */
 export const MIN_PAGES = 32;
 

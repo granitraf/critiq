@@ -7,6 +7,7 @@ import { listDocuments } from "@/features/documents/store";
 import { pieceTitle } from "@/features/documents/WritingList";
 import { formatGameDay, getPhoto, PHOTOS, thumbSrc, type GamePhoto } from "@/features/game/daily";
 import { getToday } from "@/features/game/today";
+import { countries } from "@/features/lulu/countries";
 import { QuoteForm } from "@/features/lulu/QuoteForm";
 import { SiteShell } from "@/features/site/SiteNav";
 import { getCurrentUser, getSession } from "@/server/current-user";
@@ -127,7 +128,7 @@ async function BookBuilder() {
           {LULU_READY ? " Until then, you can see what a copy of your book as it stands would cost, delivered." : ""}
         </p>
         {LULU_READY ? (
-          <QuoteForm levels={SHIPPING_LEVELS} minPages={MIN_PAGES} sandbox={LULU_SANDBOX} />
+          <QuoteForm levels={SHIPPING_LEVELS} countries={countries()} minPages={MIN_PAGES} sandbox={LULU_SANDBOX} />
         ) : (
           <button type="button" className="btn mt-5" disabled>
             Order your book

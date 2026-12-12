@@ -46,11 +46,7 @@ function EmptySquare() {
 }
 
 function EmptyWeb() {
-  return (
-    <div className="mt-5 grid h-[22rem] place-items-center bg-paper-deep px-6 text-center text-ink-soft">
-      <p>Nothing here yet. Your pieces will be joined here by the words they share.</p>
-    </div>
-  );
+  return <p className="py-9 text-ink-soft">Nothing here yet. Your pieces will be joined here by the words they share.</p>;
 }
 
 /* ---- Square: every piece as a square photo, in a grid ------------------------------ */
