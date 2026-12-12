@@ -30,7 +30,7 @@ export function ViewTabs({ current }: { current: ViewId }) {
       {VIEWS.map((view) => (
         <Link
           key={view.id}
-          href={view.id === "list" ? "/account#archive" : `/account?view=${view.id}#archive`}
+          href={view.id === "list" ? "/archive" : `/archive?view=${view.id}`}
           scroll={false}
           aria-current={view.id === current ? "page" : undefined}
         >

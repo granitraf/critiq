@@ -29,7 +29,7 @@ export const GOOGLE_SIGN_IN = Boolean(googleId && googleSecret);
 export const MIN_PASSWORD = 8;
 
 export const auth = betterAuth({
-  database: prismaAdapter(db, { provider: "sqlite" }),
+  database: prismaAdapter(db, { provider: "postgresql" }),
   user: { modelName: "authUser" },
   session: {
     modelName: "authSession",

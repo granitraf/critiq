@@ -2,9 +2,12 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Postgres, on Supabase. DATABASE_URL is the pooled address the running site
+// uses; DIRECT_URL is the direct one, used only to create or change tables.
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // A writer: everything written hangs off one of these (ownerId). Each browser

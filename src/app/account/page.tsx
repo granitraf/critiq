@@ -4,19 +4,13 @@ import { googleAction, signOutAction } from "@/features/account/actions";
 import { EmailForm } from "@/features/account/EmailForm";
 import { Logo } from "@/features/brand/Brand";
 import { Heading } from "@/features/brand/Type";
-import { Archive, toView, ViewTabs } from "@/features/archive/Archive";
-import { BOOK_DAYS, bookStats } from "@/features/book/book";
-import { BookProgress, BookSpread } from "@/features/book/BookSpread";
-import { listDocuments } from "@/features/documents/store";
-import { pieceTitle } from "@/features/documents/WritingList";
-import { formatGameDay, getPhoto } from "@/features/game/daily";
-import { getToday } from "@/features/game/today";
+import { PAGES } from "@/features/site/SiteNav";
 import { GOOGLE_SIGN_IN, MIN_PASSWORD } from "@/server/auth";
 import { getCurrentUser, getSession } from "@/server/current-user";
 
 export const metadata = { title: "Your account · critiq" };
 
-type Search = Promise<{ welcome?: string; view?: string; mode?: string }>;
+type Search = Promise<{ welcome?: string; mode?: string }>;
 
 export default function AccountPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -35,12 +29,9 @@ async function Account({ searchParams }: { searchParams: Search }) {
   const session = await getSession();
   if (!session) return <SignUp logIn={(await searchParams).mode === "sign-in"} />;
 
-  const writer = await getCurrentUser();
-  const [docs, today, search] = await Promise.all([listDocuments(writer.id), getToday(), searchParams]);
-  const written = docs.filter((d) => d.gameDay && d.words > 0);
-  const stats = bookStats(written.map((d) => ({ gameDay: d.gameDay!, words: d.words, chars: d.chars, pastedPct: d.pastedPct })));
-  const latest = written.find((d) => getPhoto(d.photoId));
-  const view = toView(search.view);
+  // Asking for the writer links this browser's pieces to the account the first time it is seen.
+  await getCurrentUser();
+  const search = await searchParams;
 
   return (
     <>
@@ -61,41 +52,13 @@ async function Account({ searchParams }: { searchParams: Search }) {
           </button>
         </form>
       </div>
-
-      <section id="book" className="mt-20 scroll-mt-8" aria-labelledby="book-heading">
-        <p className="label">Your book</p>
-        <Heading id="book-heading" size="lg" className="mt-2">
-          {stats.days >= BOOK_DAYS ? "Enough for your book" : `${Math.min(stats.days, BOOK_DAYS)} of ${BOOK_DAYS} entries`}
-        </Heading>
-        <span className="rule mt-3" aria-hidden />
-        <div className="mt-7">
-          {latest ? (
-            <BookSpread photo={getPhoto(latest.photoId)!} folio={formatGameDay(latest.gameDay!)} title={pieceTitle(latest)} text={latest.opening} />
-          ) : (
-            <BookSpread
-              photo={today.photo}
-              folio={formatGameDay(today.key)}
-              title="Your first piece"
-              text="Whatever today’s photo brings up goes here, in your words."
-              muted
-            />
-          )}
-        </div>
-        <p className="fine mt-3">{latest ? "Your latest spread, as it will be printed." : "Your first spread will look like this."}</p>
-        <div className="mt-6">
-          <BookProgress stats={stats} />
-        </div>
-      </section>
-
-      <section id="archive" className="mt-20 scroll-mt-8" aria-labelledby="archive-heading">
-        <p className="label">Archive</p>
-        <Heading id="archive-heading" size="lg" className="mt-2">
-          Everything you have written
-        </Heading>
-        <span className="rule rule-heavy mt-3" aria-hidden />
-        <ViewTabs current={view} />
-        <Archive docs={docs} view={view} />
-      </section>
+      <ul className="rail-nav mt-14">
+        {PAGES.filter((page) => page.id !== "home").map((page) => (
+          <li key={page.id}>
+            <Link href={page.href}>{page.label}</Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

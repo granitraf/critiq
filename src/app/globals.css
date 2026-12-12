@@ -1915,6 +1915,178 @@ body {
   }
 }
 
+/* ---- The book builder's covers (app/book/page.tsx) ------------------------------ */
+/* Three A5 covers side by side, drawn in type and photos, with a spine shadow. */
+.book-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+@media (max-width: 560px) {
+  .book-covers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.book-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 148 / 210;
+  overflow: hidden;
+  padding: 8%;
+  container-type: inline-size;
+  background: var(--color-paper);
+  box-shadow:
+    inset 0.5rem 0 0.6rem -0.5rem rgb(0 0 0 / 0.35),
+    0 1.2rem 2.4rem -1rem rgb(0 0 0 / 0.4),
+    0 0 0 1px var(--color-line);
+}
+.book-cover-title {
+  font-size: 13cqw;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.075em;
+  overflow-wrap: anywhere;
+}
+.book-cover-sub {
+  margin-top: 4cqw;
+  font-size: 5.2cqw;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-faint);
+}
+.book-cover-photo img {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 9cqw;
+  object-fit: cover;
+}
+.book-cover-type {
+  justify-content: space-between;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.book-cover-type .book-cover-title {
+  font-size: 21cqw;
+}
+.book-cover-type .book-cover-sub {
+  color: var(--color-paper);
+}
+.book-cover-grid {
+  justify-content: space-between;
+  background: var(--color-link);
+  color: #fff;
+}
+.book-cover-grid > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5cqw;
+}
+.book-cover-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* ---- The ranking (app/ranking/page.tsx) ------------------------------------------ */
+/* The writer's average on the left; every writer's average as blue bars from
+   0 to 100 on the right, with a line where the writer's own falls. */
+.ranking {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 700px) {
+  .ranking {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: end;
+  }
+}
+.ranking-score {
+  margin-top: 0.4rem;
+  white-space: nowrap;
+}
+.ranking-score b {
+  font-size: 4.6rem;
+  line-height: 0.95;
+  letter-spacing: -0.075em;
+  font-variant-numeric: tabular-nums;
+}
+.ranking-score span {
+  color: var(--color-ink-faint);
+}
+.ranking-place {
+  margin-top: 0.7rem;
+  font-weight: 500;
+  color: var(--color-link);
+}
+.ranking-chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 11rem;
+  margin: 1.6rem 0 1.6rem;
+  border-bottom: 1px solid var(--color-ink);
+}
+.ranking-chart > i {
+  flex: 1;
+  min-height: 2px;
+  background: var(--color-link);
+}
+.ranking-chart > i[data-empty] {
+  min-height: 0;
+}
+.ranking-you {
+  position: absolute;
+  top: -1.5rem;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-ink);
+}
+.ranking-you em {
+  position: absolute;
+  top: 0;
+  left: 0.4rem;
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.ranking-axis {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--color-ink-faint);
+}
+.ranking-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ranking-scores li {
+  display: flex;
+  min-width: 3.4rem;
+  flex-direction: column;
+  padding: 0.5rem 0.6rem;
+  background: var(--color-paper-deep);
+}
+.ranking-scores b {
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.ranking-scores span {
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--color-ink-faint);
+}
+
 /* ---- The photo reel ---------------------------------------------------------- */
 /* Opening today's piece (PhotoReel.tsx): a slot-machine reel of photos in the
    photo frame, over the whole page, spinning down until today's photo lands.

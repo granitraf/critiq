@@ -17,6 +17,7 @@ import { formatFolio, formatGameDay, getPhoto, PHOTOS, thumbSrc } from "@/featur
 import { Photo } from "@/features/game/Photo";
 import { RailNav, type RailItem } from "@/features/game/RailNav";
 import { getToday } from "@/features/game/today";
+import { PageNav } from "@/features/site/SiteNav";
 import { formatPercent, plural, spellLength } from "@/lib/format";
 import { getCurrentUser, getSession } from "@/server/current-user";
 
@@ -118,7 +119,9 @@ export default function HomePage() {
           <Logo size="lg" />
         </a>
         <Pronounced />
-        <RailNav items={SECTIONS} className="mt-8" />
+        <Suspense fallback={<div className="mt-8 h-[8.4rem]" />}>
+          <HomeNav className="mt-8" />
+        </Suspense>
         <div className="rail-nav rail-actions mt-9">
           <form action={startDailyAction}>
             <button type="submit">Write today&rsquo;s photo</button>
@@ -146,7 +149,9 @@ export default function HomePage() {
           <div className="min-[1120px]:hidden">
             <Logo size="lg" />
             <Pronounced />
-            <RailNav items={SECTIONS} row className="mt-5" />
+            <Suspense fallback={<div className="mt-5 h-6" />}>
+              <HomeNav row className="mt-5" />
+            </Suspense>
           </div>
           <Heading as="h1" size="xl" className="mt-10 min-[1120px]:mt-0">
             Everyone gets the same photo & you get {LENGTH_FIGURE} to write what you feel.
@@ -283,6 +288,14 @@ export default function HomePage() {
       </main>
     </>
   );
+}
+
+/**
+ * Down the left: with an account, the pages (Home, Archive, Book builder,
+ * Ranking); without one, this page's own sections.
+ */
+async function HomeNav({ row = false, className }: { row?: boolean; className?: string }) {
+  return (await getSession()) ? <PageNav current="home" row={row} className={className} /> : <RailNav items={SECTIONS} row={row} className={className} />;
 }
 
 /** Top-right corner: which day it is, which photo, and how long until the next. */
@@ -517,7 +530,7 @@ async function ExampleSpread() {
 async function BookLink() {
   const session = await getSession();
   return session ? (
-    <Link href="/account#book" className="link">
+    <Link href="/book" className="link">
       &rarr; see how far along yours is
     </Link>
   ) : (
