@@ -1,0 +1,2647 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Pure white paper and near-black ink. Colour is kept for meaning only. */
+  --color-paper: #ffffff;
+  --color-paper-deep: #f0f0ee;
+  --color-card: #ffffff;
+  --color-ink: #211f1c;
+  --color-ink-soft: #46423c;
+  --color-ink-faint: #8a857d;
+  --color-line: #d6d2c8;
+
+  /* Pasted text: the one loud colour on the page */
+  --color-pasted: #f8dcc2;
+  --color-pasted-edge: #c2622a;
+
+  /* Links and the frame round a photo: Apple's system blue, the blue of an
+     iMessage bubble (asked for by the user, 2026-12-12); the frame is a lighter tint of it. */
+  --color-link: #007aff;
+  --color-frame: #80bcff;
+
+  --color-good: #3f6b4f;
+  --color-warn: #a34c1c;
+
+  /* Everything is Helvetica Neue, the writing included (asked for by name: it
+     is on every Apple device, and the nearest grotesque stands in elsewhere). */
+  --font-ui: "Helvetica Neue", Helvetica, "Nimbus Sans", "Liberation Sans", Arial, sans-serif;
+}
+
+:root {
+  /* The big logo's size, shared with the line under it so the two line up. */
+  --logo-lg: clamp(3.6rem, 9vw, 5.6rem);
+  /* How things move when pointed at: quick out, slow to settle. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Interface type is plain Helvetica Neue, tightly tracked: -0.05em for
+   running text, -0.075em for the logo and the biggest type. Document text
+   (.doc-title, .prose-critiq) goes back to the typeface's own spacing. */
+body {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  letter-spacing: -0.05em;
+}
+
+::selection {
+  background: #d9d4c6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* ---- Type ------------------------------------------------------------------- */
+
+/* The logo: the word "critiq", bold and tight. */
+.logo {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.075em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+/* The word "critiq" inside a sentence or a heading: the logo's weight and
+   tracking, at the size and colour of the text round it. The margin gives
+   back the space the tracking takes from after the last letter. */
+.wordmark {
+  font-weight: 700;
+  letter-spacing: -0.075em;
+  margin-right: 0.075em;
+  color: var(--color-ink);
+}
+.logo-sm {
+  font-size: 1.45rem;
+}
+.logo-md {
+  font-size: 2.4rem;
+}
+.logo-lg {
+  font-size: var(--logo-lg);
+}
+
+/* Headers: large, medium weight, set close. */
+.head {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+.head-xl {
+  font-size: 2.7rem;
+  line-height: 0.96;
+  letter-spacing: -0.075em;
+}
+@media (min-width: 640px) {
+  .head-xl {
+    font-size: 3.9rem;
+  }
+}
+.head-lg {
+  font-size: 2.1rem;
+  letter-spacing: -0.065em;
+}
+@media (min-width: 640px) {
+  .head-lg {
+    font-size: 2.75rem;
+  }
+}
+.head-md {
+  font-size: 1.6rem;
+}
+.head-sm {
+  font-size: 1.45rem;
+  line-height: 1.12;
+}
+
+/* Labels and kickers: small and grey, in ordinary case. */
+.label {
+  display: inline-block;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--color-ink-faint);
+}
+
+/* ---- Blocks ----------------------------------------------------------------- */
+
+/*
+ * A solid button: an ink block. Pointed at, link blue wipes across it from the
+ * left; pressed, it sinks a pixel. .btn-go adds an arrow that slides forward
+ * with the wipe, for buttons that take you onward.
+ */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.3rem 0.74rem;
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--color-paper);
+  background: var(--color-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-link);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 380ms var(--ease-out);
+}
+.btn:hover:not(:disabled)::before,
+.btn:focus-visible::before {
+  transform: scaleX(1);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.btn-go::after {
+  content: "\2192";
+  display: inline-block;
+  transition: transform 380ms var(--ease-out);
+}
+.btn-go:hover:not(:disabled)::after,
+.btn-go:focus-visible::after {
+  transform: translateX(0.3rem);
+}
+.btn-sm {
+  padding: 0.46rem 0.85rem 0.48rem;
+  font-size: 0.9rem;
+}
+
+/* A quiet button: just the word, underlined on hover. */
+.quiet-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.quiet-btn:hover,
+.quiet-btn[aria-expanded="true"] {
+  color: var(--color-ink);
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+.quiet-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Rules: a hard line, or a heavier one under the main headings. */
+.rule {
+  display: block;
+  height: 2px;
+  background: var(--color-ink);
+}
+.rule-heavy {
+  height: 5px;
+}
+
+/* A box: hard border, paper inside. */
+.box {
+  position: relative;
+  display: block;
+  border: 2px solid var(--color-ink);
+  background: var(--color-card);
+}
+
+/* The typed / pasted bar: solid ink for typed, dithered orange for pasted. */
+.bar {
+  display: flex;
+  height: 1rem;
+  border: 2px solid var(--color-ink);
+  background: var(--color-card);
+}
+.bar-typed {
+  background: var(--color-ink);
+}
+.bar-pasted {
+  background: repeating-conic-gradient(var(--color-pasted-edge) 0 25%, var(--color-pasted) 0 50%) 0 0 / 4px 4px;
+}
+
+/* The square keys of the formatting bar. Pressed keys are filled in. */
+.tool-key {
+  display: flex;
+  height: 2.1rem;
+  min-width: 2.1rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.45rem;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+.tool-key:hover:not(:disabled) {
+  color: var(--color-ink);
+  background: var(--color-paper-deep);
+}
+.tool-key[aria-pressed="true"],
+.tool-key[aria-pressed="true"]:hover {
+  color: var(--color-paper);
+  background: var(--color-ink);
+}
+.tool-key:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Text fields: a line to write on. */
+.line-field {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border-bottom: 2px solid var(--color-ink);
+  padding: 0.2rem 0.1rem;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  color: var(--color-ink);
+  outline: none;
+}
+.line-field::placeholder {
+  color: var(--color-ink-faint);
+}
+
+/* ---- Links, rails and corners (the home page) ------------------------------- */
+
+/* A link, as links used to be: blue, underlined when pointed at. */
+.link {
+  color: var(--color-link);
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+/* Under the logo: how to say it, small and grey, typed out as the page loads
+   (Pronounced.tsx). The line keeps its height while empty, so nothing moves.
+   It starts where the ink of the logo's "c" starts, not at the edge of the
+   box: the "c" sits 0.038 of the logo's size in from its edge, the "p" 0.067
+   of its own (measured in the browser for Helvetica Neue). */
+.pronounce {
+  min-height: 1.2em;
+  margin-left: calc(var(--logo-lg) * 0.038 - 0.067em);
+  margin-top: 0.2rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+}
+/* A thin caret that blinks while typing, then a few more times and goes. */
+.pronounce-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: caret-blink 1s steps(1) infinite;
+}
+.pronounce-caret-done {
+  animation: caret-out 2.6s linear forwards;
+}
+/* Once typed: three more blinks, then gone for good. */
+@keyframes caret-out {
+  0%,
+  19% {
+    opacity: 1;
+  }
+  20%,
+  39% {
+    opacity: 0;
+  }
+  40%,
+  59% {
+    opacity: 1;
+  }
+  60%,
+  79% {
+    opacity: 0;
+  }
+  80%,
+  95% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes caret-blink {
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The list of sections, stacked large down the left like a table of contents.
+   The section being read is in ink; the rest are grey until pointed at. */
+.rail-nav {
+  font-size: 1.61rem;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+}
+.rail-nav a,
+.rail-nav button {
+  color: var(--color-ink-faint);
+  cursor: pointer;
+}
+.rail-nav a:hover,
+.rail-nav button:hover,
+.rail-nav a[aria-current="true"] {
+  color: var(--color-ink);
+}
+/* Under the sections: today's photo and logging in, in link blue, since they act. */
+.rail-actions button,
+.rail-actions a {
+  color: var(--color-link);
+}
+.rail-actions button:hover,
+.rail-actions a:hover {
+  color: var(--color-ink);
+}
+/* On narrow screens: one line of smaller links. */
+.rail-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: -0.05em;
+}
+
+/* Small print in the rails and corners. */
+.fine {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  letter-spacing: -0.035em;
+  color: var(--color-ink-soft);
+}
+
+/* Today's date and the photo number, top right, in big figures. */
+.day-stamp {
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The backup background, not shown at the moment (see HOME_BACKGROUND in
+ * src/app/page.tsx): every photo in the game as a card in a web, joined to
+ * the photos it shares a keyword with (public/photos/web.jpg, made by
+ * scripts/photos/make-web.mjs), filling the window and blurred, like a
+ * note-taking app's graph view seen through frosted glass.
+ */
+.home-web {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url("/photos/web.jpg") center / cover no-repeat;
+  filter: blur(5px) saturate(0.9);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/*
+ * Behind the home page: every photo in the game as a small square, all of
+ * them laid out in one big square (public/photos/mosaic.jpg, made by
+ * scripts/photos/make-mosaic.mjs), held still in the middle of the window and
+ * blurred until only their colours and the grid are left.
+ */
+.home-mosaic {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  margin: auto;
+  width: min(86vmin, 52rem);
+  height: min(86vmin, 52rem);
+  background: url("/photos/mosaic.jpg") center / cover no-repeat;
+  filter: blur(9px) saturate(0.9);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+/* ---- Account prompt (the home page, bottom left) ---------------------------------- */
+
+/* Until there is an account: set like the section links in the left column
+   (large, tight, grey; ink when pointed at), and it gives a little shake every
+   few seconds, holding still when pointed at. On narrow screens it floats over
+   the page, so it sits on white with a soft shadow, like the lifted rows. */
+.account-nudge {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  max-width: calc(100vw - 2rem);
+  padding: 0.55rem 0.8rem 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  color: var(--color-link);
+  background: var(--color-paper);
+  box-shadow:
+    0 14px 34px -10px rgb(0 0 0 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.08);
+  transform-origin: 0 100%;
+  animation: nudge-shake 3.2s ease-in-out 1.2s infinite;
+  transition: color 160ms var(--ease-out);
+}
+.account-nudge:hover,
+.account-nudge:focus-visible {
+  color: var(--color-ink);
+  animation-play-state: paused;
+}
+@keyframes nudge-shake {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  81% {
+    transform: translateX(-3px) rotate(-2.5deg);
+  }
+  84% {
+    transform: translateX(3px) rotate(2.5deg);
+  }
+  87% {
+    transform: translateX(-2px) rotate(-1.5deg);
+  }
+  90% {
+    transform: translateX(2px) rotate(1.5deg);
+  }
+  93% {
+    transform: translateX(-1px) rotate(-0.5deg);
+  }
+}
+/* Once signed in: just who you are, quietly. */
+.account-chip {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9rem;
+  color: var(--color-ink-soft);
+  background: var(--color-paper);
+}
+.account-chip:hover {
+  color: var(--color-ink);
+}
+@media (min-width: 1120px) {
+  .account-nudge,
+  .account-chip {
+    left: 2rem;
+    bottom: 1.75rem;
+  }
+  /* In the left-hand column it is one more of the section links: the same
+     size, in the link blue, with no box round it. */
+  .account-nudge {
+    max-width: 14.25rem;
+    padding: 0;
+    font-size: 1.61rem;
+    line-height: 1.04;
+    letter-spacing: -0.065em;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* ---- What critiq does (the home page) --------------------------------------------------- */
+
+/* Each item is a block like the rows of "Your writing": pointed at, it lifts
+   onto white with a drop shadow behind it (the shared rules are below). */
+.how-list {
+  margin-left: -0.9rem;
+  margin-right: -0.9rem;
+}
+.how-item {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+  padding: 1.1rem 0.9rem 1.2rem;
+}
+
+/* ---- The moving pictures under each step (features/demo/Demo.tsx) -------------- */
+/* Small Mac-style browser windows acting out a step, with nothing behind them
+   but the page. Everything inside is sized in em from the scene's own width
+   (1em = 2% of it), so a scene scales like a picture. Nothing in it can be
+   pointed at, selected or clicked. */
+.how-demo {
+  padding: 0.2rem 0.9rem 1.4rem calc(0.9rem + 2.4rem + 0.5rem);
+}
+@media (max-width: 640px) {
+  .how-demo {
+    padding-left: 0.9rem;
+  }
+}
+.demo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.demo-stage {
+  position: absolute;
+  inset: 0;
+  font-size: 2cqw;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.demo-win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-ink);
+  border-radius: 0.7em;
+  background: var(--color-paper);
+  box-shadow:
+    0 1.4em 3em -1em rgb(0 0 0 / 0.3),
+    0 0.2em 0.6em rgb(0 0 0 / 0.08);
+}
+.demo-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.42em;
+  height: 2.5em;
+  padding: 0 0.8em;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-paper-deep);
+}
+.demo-bar > i {
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: #c9c5bc;
+}
+.demo-url,
+.demo-tab {
+  margin-left: 0.6em;
+  padding: 0.18em 1em;
+  border-radius: 0.5em;
+  background: var(--color-paper);
+  font-size: 0.82em;
+  color: var(--color-ink-faint);
+}
+.demo-url {
+  flex: 1;
+  max-width: 62%;
+  margin-inline: auto;
+  text-align: center;
+}
+.demo-tab {
+  width: 13.5em;
+  margin-left: 0.5em;
+  background: transparent;
+}
+.demo-tab[data-active] {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.demo-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.demo-page {
+  height: 100%;
+  background: var(--color-paper);
+}
+.demo-top {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.55em 0.9em;
+  border-bottom: 2px solid var(--color-ink);
+}
+.demo-top > b {
+  font-size: 1.15em;
+  letter-spacing: -0.07em;
+}
+.demo-status {
+  flex: 1;
+  font-size: 0.78em;
+  color: var(--color-ink-faint);
+}
+.demo-status[data-warn] {
+  color: var(--color-warn);
+  font-weight: 500;
+}
+.demo-btn {
+  padding: 0.3em 0.8em;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.78em;
+  font-weight: 500;
+}
+.demo-btn[data-off] {
+  opacity: 0.35;
+}
+.demo-timer {
+  padding: 0 0.35em;
+  border: 2px solid currentColor;
+  font-size: 1.5em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1.25;
+}
+.demo-timer[data-state="ready"] {
+  color: var(--color-ink-faint);
+}
+.demo-doc {
+  padding: 1.2em 12% 0;
+}
+.demo-photo {
+  display: block;
+  width: 46%;
+  margin: 0 auto 1.1em;
+  padding: 2px;
+  border: 1px solid var(--color-frame);
+}
+.demo-text {
+  font-size: 1.05em;
+}
+.demo-text-lg {
+  font-size: 1.3em;
+  line-height: 1.45;
+}
+.demo-placeholder {
+  color: var(--color-line);
+}
+.demo-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.05em;
+  margin-left: 1px;
+  background: var(--color-ink);
+  vertical-align: text-bottom;
+}
+.demo-label {
+  font-size: 0.8em;
+  color: var(--color-ink-faint);
+}
+.demo-head {
+  font-size: 1.9em;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+
+/* 01: the reel */
+.demo-reel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-paper);
+}
+.demo-reel-frame {
+  position: relative;
+  width: 48%;
+  aspect-ratio: 3 / 2;
+  margin-top: 1em;
+  border: 1px solid var(--color-frame);
+}
+.demo-reel-frame[data-landed] {
+  border-color: var(--color-link);
+  box-shadow: 0 0 0 0.22em var(--color-link);
+}
+.demo-reel-view {
+  position: absolute;
+  inset: 2px;
+  overflow: hidden;
+}
+.demo-reel-view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 02: the record */
+.demo-rows {
+  padding: 0.5em 0.8em 0;
+}
+.demo-rows li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.42em 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+.demo-row-time {
+  color: var(--color-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.demo-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-ink-soft);
+}
+.demo-lock {
+  flex: none;
+  width: 0.8em;
+  height: 0.95em;
+  align-self: center;
+}
+.demo-sealed {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0.8em 0.8em 0;
+  font-size: 0.92em;
+  font-weight: 700;
+}
+
+/* 03: the paste */
+/* The AI chat: dark grey, like Claude in its dark theme, with the orange spark in the corner. */
+.demo-chat {
+  height: 100%;
+  padding: 0.9em 1.3em;
+  background: #262624;
+  color: #ece9e0;
+}
+.demo-chat-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-bottom: 1em;
+  font-size: 1.05em;
+  font-weight: 500;
+}
+.demo-spark {
+  width: 1.5em;
+  height: 1.5em;
+  stroke: #d97757;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.demo-chat-ask {
+  width: fit-content;
+  max-width: 80%;
+  margin-left: auto;
+  padding: 0.5em 0.9em;
+  border-radius: 1em;
+  background: #4a4945;
+  font-size: 0.95em;
+}
+.demo-chat-reply {
+  margin-top: 1.3em;
+  font-size: 1.2em;
+  line-height: 1.5;
+}
+.demo-selected {
+  background: #3d6fb8;
+}
+.demo-pasted {
+  background: var(--color-pasted);
+  border-bottom: 1.5px dashed var(--color-pasted-edge);
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.demo-pointer {
+  position: absolute;
+  z-index: 5;
+  width: 1.5em;
+  height: 2.25em;
+  filter: drop-shadow(0 0.1em 0.2em rgb(0 0 0 / 0.3));
+}
+.demo-click {
+  position: absolute;
+  z-index: 4;
+  width: 2.6em;
+  height: 2.6em;
+  border: 2px solid var(--color-link);
+  border-radius: 50%;
+}
+.demo-keys {
+  position: absolute;
+  z-index: 5;
+  padding: 0.2em 0.6em;
+  border-radius: 0.45em;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1.05em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* The archive: one set of photos that rearranges itself into a grid, a mind map and a list. */
+.demo-arch {
+  position: absolute;
+  inset: 0;
+}
+.demo-arch-tab {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 1.25em;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--color-ink-faint);
+}
+.demo-arch-tab[data-active] {
+  color: var(--color-ink);
+  box-shadow: 0 0.14em 0 var(--color-ink);
+}
+.demo-arch-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.demo-arch-links line {
+  stroke: var(--color-ink-faint);
+  stroke-width: 1;
+}
+.demo-arch-links line[data-lit] {
+  stroke: var(--color-link);
+  stroke-width: 2;
+}
+.demo-arch-photo {
+  position: absolute;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.demo-arch-photo[data-over] {
+  z-index: 2;
+  transform: translate(-50%, -50%) scale(1.09);
+  box-shadow:
+    0 0.9em 1.8em -0.5em rgb(0 0 0 / 0.4),
+    0 0 0 2px var(--color-paper);
+}
+/* In the list the row lifts, and its photo goes up with it. */
+.demo-arch-photo[data-row] {
+  z-index: 3;
+  transform: translate(-50%, calc(-50% - 0.15em));
+  box-shadow: none;
+}
+.demo-arch-row {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  align-items: center;
+  height: 12.5%;
+  padding: 0 1em;
+  transform: translateY(-50%);
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.demo-arch-row[data-over] {
+  z-index: 1;
+  background: var(--color-paper);
+  box-shadow:
+    0 0.9em 2em -0.6em rgb(0 0 0 / 0.3),
+    0 0.1em 0.4em rgb(0 0 0 / 0.08);
+  transform: translateY(calc(-50% - 0.15em));
+}
+.demo-arch-row b {
+  font-size: 1.3em;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+/* The gap a row leaves for its photo, straight after the title however long that is. 6.5% of the window, as a share of the row. */
+.demo-arch-slot {
+  flex: none;
+  width: 7.07%;
+  margin: 0 0.8em;
+  aspect-ratio: 3 / 2;
+}
+.demo-arch-row span {
+  font-size: 0.9em;
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+}
+
+/* The ranking tab: an average on the left, everyone's averages as a rough bell of blue bars on the right. */
+.demo-rank {
+  position: absolute;
+  inset: 0;
+}
+.demo-rank-mine {
+  position: absolute;
+  left: 6%;
+  top: 30%;
+  width: 32%;
+}
+.demo-rank-label {
+  font-size: 0.9em;
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+}
+.demo-rank-score {
+  margin-top: 0.1em;
+  white-space: nowrap;
+}
+.demo-rank-score b {
+  font-size: 3.7em;
+  line-height: 1;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+.demo-rank-score span {
+  font-size: 1.1em;
+  color: var(--color-ink-faint);
+}
+.demo-rank-place {
+  margin-top: 0.7em;
+  font-size: 0.95em;
+  font-weight: 500;
+  color: var(--color-link);
+}
+.demo-rank-chart {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.18em;
+  border-bottom: 1px solid var(--color-ink);
+}
+.demo-rank-chart > i {
+  flex: 1;
+  background: var(--color-link);
+}
+.demo-rank-you {
+  position: absolute;
+  top: -12%;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-ink);
+}
+.demo-rank-you em {
+  position: absolute;
+  top: 0;
+  left: 0.45em;
+  font-size: 0.9em;
+  font-style: normal;
+  font-weight: 700;
+}
+.demo-rank-axis {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.3em;
+  font-size: 0.75em;
+  color: var(--color-ink-faint);
+}
+
+/* 04: leaving */
+.demo-eye {
+  position: absolute;
+  top: 1%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 1em 0.35em 0.7em;
+  border: 1px solid currentColor;
+  border-radius: 2em;
+  background: var(--color-paper);
+  font-size: 1.05em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.demo-eye[data-away] {
+  color: var(--color-pasted-edge);
+  background: var(--color-pasted);
+}
+.demo-eye svg {
+  width: 2.3em;
+  height: 1.35em;
+}
+.demo-note {
+  margin: 0.8em 12% 0;
+  padding-left: 0.7em;
+  border-left: 0.3em solid var(--color-pasted-edge);
+  color: var(--color-warn);
+  font-weight: 500;
+}
+.demo-search {
+  padding: 1.6em 14%;
+}
+.demo-search-box {
+  display: block;
+  margin-bottom: 1.4em;
+  padding: 0.5em 1.1em;
+  border: 1px solid var(--color-line);
+  border-radius: 2em;
+  color: var(--color-ink-soft);
+}
+.demo-search i {
+  display: block;
+  height: 0.75em;
+  margin-top: 0.9em;
+  border-radius: 0.2em;
+  background: var(--color-paper-deep);
+}
+
+/* 05: the score */
+.demo-score {
+  padding: 1.1em 9% 0;
+}
+.demo-score-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 0.4em;
+  border-bottom: 2px solid var(--color-ink);
+}
+.demo-score-total b {
+  font-size: 4.2em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.demo-stage small {
+  font-size: 0.36em;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-faint);
+}
+.demo-score li {
+  display: grid;
+  grid-template-columns: 7em 1fr 4em;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.44em 0;
+}
+.demo-meter {
+  height: 0.7em;
+  background: var(--color-paper-deep);
+}
+.demo-meter i {
+  display: block;
+  height: 100%;
+  background: var(--color-ink);
+}
+.demo-meter-n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-faint);
+}
+.demo-score-note {
+  margin-top: 0.7em;
+  font-size: 0.95em;
+  color: var(--color-ink-soft);
+}
+
+/* 06: the results, one screen at a time */
+.demo-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.9em 1em 0;
+}
+.demo-wrap-dots {
+  display: flex;
+  gap: 0.4em;
+}
+.demo-wrap-dots span {
+  flex: 1;
+  height: 0.28em;
+  background: var(--color-line);
+}
+.demo-wrap-dots i {
+  display: block;
+  height: 100%;
+  background: var(--color-link);
+}
+.demo-wrap-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding-bottom: 1em;
+  text-align: center;
+}
+.demo-wrap-photo {
+  width: 34%;
+  margin-bottom: 0.6em;
+  padding: 2px;
+  border: 1px solid var(--color-frame);
+}
+.demo-big {
+  font-size: 8em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.08em;
+  line-height: 0.95;
+}
+.demo-big-word {
+  font-size: 6em;
+}
+.demo-line {
+  font-size: 1.35em;
+  color: var(--color-ink-soft);
+}
+
+/* ---- Your writing (the home page) ------------------------------------------------------ */
+
+/* One row per piece: the title in bold, its photo about the height of the
+   title, then the day, the words and how much was typed, in grey. Pointed
+   at, the whole row lifts onto white with a drop shadow behind it. */
+.writing-list {
+  margin-left: -0.9rem;
+  margin-right: -0.9rem;
+}
+/* Body text, the same way: a paragraph pointed at lifts onto white with a
+   drop shadow. The white is drawn behind it, a little larger than the text,
+   so nothing moves sideways and the spacing between paragraphs stays. Not for
+   one-line notes and captions. */
+.lift {
+  position: relative;
+  isolation: isolate;
+  transition: transform 220ms var(--ease-out);
+}
+.lift::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem -0.9rem;
+  z-index: -1;
+  transition:
+    box-shadow 220ms var(--ease-out),
+    background-color 220ms var(--ease-out);
+}
+.lift:hover {
+  transform: translateY(-2px);
+}
+.lift:hover::before {
+  background: var(--color-paper);
+  box-shadow:
+    0 14px 34px -10px rgb(0 0 0 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+.writing-row,
+.how-item,
+.square-tile {
+  transition:
+    box-shadow 220ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+.writing-row:hover,
+.writing-row:focus-visible,
+.how-item:hover,
+.square-tile:hover,
+.square-tile:focus-visible {
+  background: var(--color-paper);
+  box-shadow:
+    0 14px 34px -10px rgb(0 0 0 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.08);
+  transform: translateY(-2px);
+}
+.writing-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  padding: 0.85rem 0.9rem;
+}
+.writing-title {
+  min-width: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.writing-thumb {
+  flex: none;
+  width: auto;
+  height: 2.1rem;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.writing-meta {
+  font-size: 1.05rem;
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+}
+/* Under a guest's three latest pieces: the way to the rest. */
+.writing-more {
+  display: inline-block;
+  padding: 0.5rem 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  color: var(--color-link);
+}
+.writing-more:hover {
+  text-decoration: underline;
+}
+.writing-demo {
+  margin-top: 2rem;
+}
+
+/* ---- The book (an example on the home page; yours on the account page) -------------------------------------------------------- */
+
+/* An open A5 book, to scale (two 148 x 210 mm pages side by side): the photo
+   on the left-hand page, the words facing it, and a soft shadow down the fold. */
+.book-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 296 / 210;
+  border: 2px solid var(--color-ink);
+  background: var(--color-card);
+  letter-spacing: -0.03em;
+}
+.book-page {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 9% 9% 12%;
+  overflow: hidden;
+}
+.book-page-left {
+  justify-content: center;
+  padding-left: 11%;
+  padding-right: 7%;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.07), transparent 10%);
+}
+.book-page-right {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.07), transparent 10%);
+}
+.book-page-left .photo {
+  width: 100%;
+}
+.book-folio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5%;
+  text-align: center;
+  font-size: 0.62rem;
+  color: var(--color-ink-faint);
+}
+.book-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.book-text {
+  margin-top: 0.7em;
+  font-size: 0.66rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 10;
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .book-title {
+    font-size: 1.25rem;
+  }
+  .book-text {
+    font-size: 0.84rem;
+    -webkit-line-clamp: 11;
+  }
+  .book-folio {
+    font-size: 0.72rem;
+  }
+}
+/* The book's numbers, like the specification on the back of a print order:
+   a small label over a big figure. */
+.book-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  border-top: 2px solid var(--color-ink);
+}
+.book-stats > div {
+  padding: 0.7rem 0.9rem 0.8rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.book-stats dt {
+  font-size: 0.86rem;
+  color: var(--color-ink-faint);
+}
+.book-stats dd {
+  margin-top: 0.15rem;
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+}
+.book-stats .book-stats-note {
+  margin-top: 0.3rem;
+  font-size: 0.86rem;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  color: var(--color-ink-soft);
+}
+.book-stats-of {
+  font-size: 0.5em;
+  color: var(--color-ink-faint);
+}
+
+/* One square for each day of the book; written days are filled in. */
+.book-days {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 3px;
+}
+.book-days li {
+  aspect-ratio: 1;
+  border: 2px solid var(--color-ink);
+}
+.book-days li[data-done] {
+  background: var(--color-ink);
+}
+
+/* ---- The archive (the account page) ----------------------------------------------- */
+
+/* The ways to view it, set like the section links: large, tight and grey,
+   with the one being looked at in ink. */
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.1rem;
+  margin-top: 1rem;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+}
+.view-tabs a {
+  color: var(--color-ink-faint);
+}
+.view-tabs a:hover,
+.view-tabs a[aria-current="page"] {
+  color: var(--color-ink);
+}
+
+/* Square: a grid of square photos, each with its title and day under it. */
+.archive-square {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin-left: -0.6rem;
+  margin-right: -0.6rem;
+}
+.square-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.6rem 0.75rem;
+}
+.square-picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.square-blank {
+  padding: 0.7rem;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  color: var(--color-paper);
+  background: var(--color-ink);
+  white-space: pre-line;
+}
+.square-title {
+  margin-top: 0.55rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.square-meta {
+  margin-top: 0.2rem;
+  font-size: 0.86rem;
+  color: var(--color-ink-faint);
+}
+
+/* Web: cards joined by thin lines, each labelled with the word the two pieces
+   share, like the background of the home page but sharp and clickable. Too
+   narrow a screen scrolls it sideways rather than shrinking the words away. */
+.archive-web {
+  overflow-x: auto;
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  padding: 0 1.25rem;
+}
+.archive-web svg {
+  display: block;
+  width: 100%;
+  min-width: 40rem;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-ui);
+}
+.web-links line {
+  stroke: #9a9a9a;
+  stroke-width: 1.2;
+}
+.web-link-labels rect {
+  fill: var(--color-paper);
+}
+.web-link-labels text {
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  fill: var(--color-ink-faint);
+  text-anchor: middle;
+}
+.web-card-body {
+  transition:
+    transform 220ms var(--ease-out),
+    filter 220ms var(--ease-out);
+}
+.web-card:hover .web-card-body,
+.web-card:focus-visible .web-card-body {
+  transform: translateY(-3px);
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.22));
+}
+.web-card-frame {
+  fill: var(--color-paper);
+  stroke: #a8a8a8;
+  stroke-width: 1;
+}
+.web-card:hover .web-card-frame {
+  stroke: var(--color-ink);
+}
+.web-card-header {
+  fill: #ececec;
+}
+.web-card-icon {
+  fill: var(--color-ink-soft);
+}
+.web-card-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  fill: var(--color-ink);
+}
+.web-card-blank {
+  fill: var(--color-ink);
+}
+.web-card-blank-text {
+  font-size: 12px;
+  fill: var(--color-paper);
+  text-anchor: middle;
+}
+.web-card-day {
+  font-size: 12px;
+  letter-spacing: -0.03em;
+  fill: var(--color-ink-faint);
+  text-anchor: middle;
+}
+/* White behind the day, so a link passing under it stops short of the words. */
+.web-card-day-ground {
+  fill: var(--color-paper);
+}
+
+/* Calendar: a month at a time, Monday first; a written day shows its photo. */
+.archive-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.calendar-weekday {
+  padding-bottom: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--color-ink-faint);
+}
+.calendar-day {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-line);
+}
+.calendar-day[data-written] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+}
+.calendar-piece {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
+}
+.calendar-piece:hover,
+.calendar-piece:focus-visible {
+  z-index: 1;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    0 14px 34px -10px rgb(0 0 0 / 0.38),
+    0 2px 6px rgb(0 0 0 / 0.12);
+}
+.calendar-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.calendar-date {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.3rem;
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--color-ink-faint);
+}
+.calendar-day[data-written] .calendar-date,
+.calendar-more {
+  padding: 0.12rem 0.25rem;
+  color: var(--color-paper);
+  background: var(--color-ink);
+}
+.calendar-day[data-written] .calendar-date {
+  top: 0;
+  left: 0;
+}
+.calendar-more {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+/* ---- Photos ------------------------------------------------------------------ */
+/* Every game photo sits in the same thin blue frame. The grain and dither are drawn by Photo.tsx. */
+
+.photo {
+  display: block;
+}
+.photo-frame {
+  border: 1px solid var(--color-frame);
+  padding: 3px;
+  background: var(--color-card);
+}
+.photo-picture {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--color-paper-deep);
+}
+.photo-picture img,
+.photo-picture canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Until the treated copy is drawn, the plain image is toned down to match. */
+.photo-picture img {
+  filter: saturate(0.78) contrast(0.9);
+}
+.photo-picture canvas {
+  image-rendering: pixelated;
+}
+/* Today's photo on the home page, before you have started: blurred past
+   recognising, with the way in sitting on top of it. The first clear look is
+   the one the clock starts on. */
+.photo-veil {
+  position: relative;
+}
+.photo-veil .photo-picture img,
+.photo-veil .photo-picture canvas {
+  filter: blur(1.6rem) saturate(0.85);
+  transform: scale(1.18);
+}
+.photo-veil-go {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+/* The way in: a large button that rises into place, then keeps asking to be
+   pressed, with a ring that spreads from it and an arrow that leans forward. */
+.photo-veil-go .btn {
+  overflow: visible;
+  padding: 1.05rem 1.9rem 1.1rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.055em;
+  box-shadow: 0 1.2rem 2.6rem -0.8rem rgb(0 0 0 / 0.55);
+  animation:
+    veil-go-in 700ms var(--ease-out) 250ms backwards,
+    veil-go-ring 2.4s ease-out 1.1s infinite;
+}
+.photo-veil-go .btn::before {
+  transform-origin: 0 50%;
+}
+.photo-veil-go .btn-go::after {
+  animation: veil-go-arrow 2.4s var(--ease-out) 1.1s infinite;
+}
+.photo-veil-go .btn:hover,
+.photo-veil-go .btn:focus-visible {
+  animation-play-state: running, paused;
+}
+.photo-veil-go .btn-go:hover::after,
+.photo-veil-go .btn-go:focus-visible::after {
+  animation: none;
+}
+@keyframes veil-go-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.1rem) scale(0.92);
+  }
+}
+@keyframes veil-go-ring {
+  0% {
+    box-shadow:
+      0 1.2rem 2.6rem -0.8rem rgb(0 0 0 / 0.55),
+      0 0 0 0 rgb(255 255 255 / 0.75);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 1.2rem 2.6rem -0.8rem rgb(0 0 0 / 0.55),
+      0 0 0 1.5rem rgb(255 255 255 / 0);
+  }
+}
+@keyframes veil-go-arrow {
+  0%,
+  45%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(0.45rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-veil-go .btn,
+  .photo-veil-go .btn-go::after {
+    animation: none;
+  }
+}
+.photo-thumb .photo-frame {
+  padding: 2px;
+}
+/*
+ * The photo at the top of the editor: as large as fits, but never so tall
+ * that the title and the first line of writing drop out of view on a laptop
+ * screen. 25rem is roughly the editor bar, the caption, the title and a line.
+ */
+.editor-photo {
+  width: min(100%, 50rem, max(20rem, calc((100dvh - 25rem) * 1.5)));
+}
+/* The few words under the photo, and the gap before the writing. */
+.editor-photo-note {
+  margin-top: 0.75rem;
+  margin-bottom: 2.25rem;
+}
+@media (min-width: 640px) {
+  .editor-photo-note {
+    margin-bottom: 3rem;
+  }
+}
+
+/* ---- Keeping the photo in sight ------------------------------------------------- */
+/* Three ways, chosen by PHOTO_LAYOUT in features/editor/EditorScreen.tsx.
+   "dock" needs nothing here: the photo scrolls away and `.photo-dock`
+   (below) takes over. The wrapper round the photo and its note only becomes
+   a box of its own in "side"; otherwise its children sit straight in the page. */
+.editor-aside {
+  display: contents;
+}
+
+/* "pinned": the label and the photo stay under the top bar, on white, and the
+   writing scrolls up beneath them. The photo is smaller than in "dock", to
+   leave room to write, and smaller again on a phone. */
+[data-photo-layout="pinned"] .editor-pin {
+  position: sticky;
+  top: var(--head-h, 5rem);
+  z-index: 10;
+  margin: -1.5rem -1.25rem 0;
+  padding: 1.5rem 1.25rem 0.75rem;
+  background: var(--color-paper);
+}
+/* The writing fades out as it goes under, instead of being cut off. */
+[data-photo-layout="pinned"] .editor-pin::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 1.5rem;
+  background: linear-gradient(var(--color-paper), transparent);
+  pointer-events: none;
+}
+[data-photo-layout="pinned"] .editor-photo {
+  width: min(100%, 50rem, max(14rem, calc((100dvh - 31rem) * 1.5)));
+}
+@media (max-width: 640px) {
+  [data-photo-layout="pinned"] .editor-photo {
+    width: min(100%, 38dvh);
+  }
+}
+
+/* "side": on a wide screen the photo stands still on the left and the
+   writing scrolls on the right. Narrower than that it is "dock". */
+@media (min-width: 1000px) {
+  [data-photo-layout="side"] main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 3.5rem;
+    max-width: 92rem;
+    margin: 0 auto;
+    padding-inline: 2.5rem;
+  }
+  [data-photo-layout="side"] .editor-aside {
+    display: block;
+    position: sticky;
+    top: calc(var(--head-h, 5rem) + 2.25rem);
+  }
+  [data-photo-layout="side"] .editor-photo {
+    width: min(100%, calc((100dvh - 16rem) * 1.5));
+  }
+  [data-photo-layout="side"] .editor-photo-note {
+    margin-bottom: 0;
+  }
+  [data-photo-layout="side"] .editor-page {
+    width: 100%;
+    margin-inline: 0;
+    padding-top: 1.6rem;
+  }
+  [data-photo-layout="side"] .photo-dock {
+    display: none;
+  }
+}
+
+/* The photo, docked: when the big one has scrolled away, a small copy slides
+   into the top bar beside the clock. Pointed at, it opens to a size worth
+   looking at; pressed, the page goes back up to the real one. */
+.photo-dock {
+  position: relative;
+  flex: none;
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.5rem) scale(0.8);
+  transform-origin: 100% 50%;
+  cursor: pointer;
+  transition:
+    width 320ms var(--ease-out),
+    margin-right 320ms var(--ease-out),
+    opacity 320ms var(--ease-out),
+    transform 320ms var(--ease-out),
+    visibility 0s 320ms;
+}
+.photo-dock[data-on] {
+  width: 5.1rem;
+  margin-right: 1rem;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.photo-dock > .photo {
+  width: 5.1rem;
+}
+.photo-dock-big {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  right: 0;
+  width: min(28rem, calc(100vw - 2rem));
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.4rem) scale(0.97);
+  transform-origin: 100% 0;
+  box-shadow: 0 1.6rem 3.4rem -1rem rgb(0 0 0 / 0.45);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.photo-dock[data-on]:hover .photo-dock-big,
+.photo-dock[data-on]:focus-visible .photo-dock-big {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 640px) {
+  .photo-dock[data-on],
+  .photo-dock > .photo {
+    width: 3.9rem;
+  }
+  .photo-dock[data-on] {
+    margin-right: 0.5rem;
+  }
+  .editor-head .complete-btn {
+    padding: 0.6rem 0.85rem 0.65rem;
+    font-size: 1rem;
+  }
+  /* No room for both on a phone: while the photo is docked it stands where the logo was. */
+  .editor-head[data-docked] .editor-head-brand {
+    visibility: hidden;
+  }
+  .editor-head[data-docked] .photo-dock {
+    position: absolute;
+    left: 1rem;
+    top: 0.75rem;
+  }
+  .photo-dock-big {
+    position: fixed;
+    top: 5rem;
+    right: 1rem;
+  }
+}
+
+/* ---- The photo reel ---------------------------------------------------------- */
+/* Opening today's piece (PhotoReel.tsx): a slot-machine reel of photos in the
+   photo frame, over the whole page, spinning down until today's photo lands.
+   The window gives a small kick and a blue ring when it lands, then the whole
+   reel fades and the page rises in under it (`.editor-enter`). */
+.reel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--color-paper);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 450ms var(--ease-out);
+}
+.reel[data-state="leaving"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.reel-window {
+  position: relative;
+  flex: none;
+  margin-top: 1.6rem;
+  width: min(88vw, 50rem, calc((100dvh - 16rem) * 1.5));
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--color-frame);
+}
+/* Pinned inside the frame (3px in, like a photo's mount), so the stack of photos cannot stretch it. */
+.reel-viewport {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  background: var(--color-paper-deep);
+}
+.reel-strip {
+  height: 100%;
+  will-change: transform, filter;
+}
+.reel-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reel[data-state="landed"] .reel-window,
+.reel[data-state="leaving"] .reel-window {
+  animation: reel-land 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-color: var(--color-link);
+  box-shadow: 0 0 0 3px var(--color-link);
+  transition:
+    border-color 200ms ease,
+    box-shadow 600ms ease 300ms;
+}
+.reel[data-state="leaving"] .reel-window {
+  box-shadow: 0 0 0 0 var(--color-link);
+}
+@keyframes reel-land {
+  35% {
+    transform: scale(1.035);
+  }
+}
+.editor-enter {
+  animation: editor-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes editor-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ---- The brain ----------------------------------------------------------------- */
+
+/* The panel the brain turns in: plain white, ruled off from the text below. */
+.brain-panel {
+  position: relative;
+  padding: 1.6rem 1rem 0.9rem;
+  border-bottom: 2px solid var(--color-ink);
+}
+/* The key: each region's name by a square of its colour. The one lit up is in
+   ink with a full square; the rest are grey with paler squares. Each name is a
+   button that lights its region. */
+.brain-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
+.brain-key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-ink-faint);
+  cursor: pointer;
+  transition: color 300ms var(--ease-out);
+}
+.brain-key button:hover,
+.brain-key button[aria-pressed="true"] {
+  color: var(--color-ink);
+}
+.brain-key-swatch {
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--swatch);
+  opacity: 0.35;
+  transition: opacity 300ms var(--ease-out);
+}
+.brain-key button:hover .brain-key-swatch,
+.brain-key button[aria-pressed="true"] .brain-key-swatch {
+  opacity: 1;
+}
+/* Under the brain: where the lit region is and what it does, beside a bar in
+   the region's colour, which stays put and changes colour. All five notes sit
+   in one grid cell, so the box is as tall as the longest and nothing jumps.
+   On a change the two cross-dissolve: the old note fades out, lifting a
+   little, while the new one rises from just below into its place. A note that
+   is neither waits below, unseen, ready to rise. */
+.brain-region-notes {
+  display: grid;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--region);
+  transition: border-color 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.brain-region-note {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.8rem);
+}
+.brain-region-note[data-state="leaving"] {
+  transform: translateY(-0.35rem);
+  transition:
+    opacity 450ms cubic-bezier(0.4, 0, 1, 1),
+    transform 450ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 450ms;
+}
+.brain-region-note[data-state="shown"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 700ms cubic-bezier(0.4, 0, 0.2, 1) 150ms,
+    transform 850ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
+}
+
+/* The 3D brain (Brain3D.tsx): drawn at one cell per two CSS pixels and kept
+   sharp, so its dither reads as a pattern, like the old photograph's. */
+.brain-3d {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  aspect-ratio: 4 / 3;
+}
+.brain-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+/* The dithered photograph, kept sharp: each of its pixels is one or more
+   whole screen pixels. */
+.brain {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.brain-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+/* The caudate nucleus, laid over the photograph in solid blue. It fades and
+   brightens like a slow pulse, glowing at the top of each beat, and never
+   drops so low that its shape is lost. */
+.brain-caudate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-link);
+  animation: caudate-pulse 2.4s ease-in-out infinite;
+}
+@keyframes caudate-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    filter: drop-shadow(0 0 0 rgb(80 100 255 / 0));
+  }
+  45% {
+    opacity: 0.96;
+    filter: drop-shadow(0 0 9px rgb(80 100 255 / 0.95));
+  }
+}
+
+/* ---- The challenge timer ------------------------------------------------------ */
+/* Calm on purpose: a small clock and a thin line. In the last stretch the
+   clock turns over to white on black and the line turns blue. No movement
+   beyond the line itself. */
+
+/*
+ * The challenge clock: big digits in a box, in
+ * the corner of the editor bar. Grey before the first keystroke, black while
+ * it runs, and turned over (white on black) for the last stretch. It changes
+ * state once and never flashes.
+ */
+.timer-clock {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1.1rem;
+  color: var(--color-ink-faint);
+  transition: color 400ms var(--ease-out);
+}
+/* The digits are set like the logo: heavy and close, with nothing round them. */
+.timer-digits {
+  display: block;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 2.4rem;
+  line-height: 0.9;
+  letter-spacing: -0.075em;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 640px) {
+  .timer-digits {
+    font-size: 3.4rem;
+  }
+}
+.timer-clock[data-state="running"] {
+  color: var(--color-ink);
+}
+.timer-clock[data-state="last"] {
+  color: var(--color-link);
+}
+
+/* ---- The top of the writing page ---------------------------------------------------- */
+.editor-head {
+  border-bottom: 1px solid var(--color-line);
+}
+.editor-head-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "brand actions"
+    "tools tools";
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 1rem 0.5rem;
+}
+@media (min-width: 1000px) {
+  .editor-head-row {
+    grid-template-columns: 1fr minmax(0, 30rem) 1fr;
+    grid-template-areas: "brand tools actions";
+    gap: 2rem;
+    padding: 1.1rem 2rem;
+  }
+}
+.editor-head-brand {
+  grid-area: brand;
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.9rem;
+}
+.editor-head-tools {
+  grid-area: tools;
+  min-width: 0;
+}
+.editor-head-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+/* The way out of a timed piece: the same kind of button that started it.
+   It steps forward the moment the clock starts and it can be pressed. */
+.complete-btn {
+  padding: 0.85rem 1.4rem 0.9rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.05em;
+}
+.complete-btn[data-live] {
+  box-shadow: 0 0.9rem 1.8rem -0.7rem rgb(0 0 0 / 0.45);
+  animation: complete-in 600ms var(--ease-out);
+}
+@keyframes complete-in {
+  from {
+    transform: translateY(0.5rem) scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .complete-btn[data-live] {
+    animation: none;
+  }
+}
+/* Sits just under the header's bottom border. */
+.timer-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 4px;
+  pointer-events: none;
+}
+.timer-line > span {
+  display: block;
+  height: 100%;
+  background: var(--color-ink);
+  transition: width 220ms linear;
+}
+.timer-line[data-state="last"] > span {
+  background: var(--color-link);
+}
+
+/* ---- The results screens --------------------------------------------------------- */
+/* One thing per screen, in the middle of a white page. */
+
+.results {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.results-top,
+.results-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+.results-bottom {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  cursor: default;
+}
+.results-screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+  text-align: center;
+  outline: none;
+}
+.results-screen .photo {
+  text-align: left;
+}
+
+/* The one big thing: a number, or (-line) a short sentence. */
+.big-figure {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 6rem;
+  line-height: 0.95;
+  letter-spacing: -0.075em;
+  padding-bottom: 0.06em;
+}
+.big-figure-line {
+  font-size: 2.7rem;
+  line-height: 1;
+  letter-spacing: -0.065em;
+}
+@media (min-width: 640px) {
+  .big-figure {
+    font-size: 8.5rem;
+  }
+  .big-figure-line {
+    font-size: 3.8rem;
+  }
+}
+.big-figure-of {
+  font-size: 0.32em;
+  letter-spacing: -0.04em;
+  color: var(--color-ink-faint);
+}
+.results-line {
+  margin-top: 1.1rem;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+.results-line strong {
+  color: var(--color-ink);
+}
+
+/* A broken rule, or anything else that changed the score, said plainly. */
+.rule-note {
+  margin: 1.5rem auto 0;
+  max-width: 26rem;
+  border: 2px solid var(--color-ink);
+  border-left-width: 8px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--color-ink);
+}
+.rule-note.text-left {
+  margin-left: 0;
+  max-width: none;
+}
+
+/* The rhythm of the challenge: one bar for each ten seconds. */
+.rhythm {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  height: 7.5rem;
+  border-bottom: 2px solid var(--color-ink);
+}
+.rhythm-compact {
+  height: 2.6rem;
+  margin-top: 1.1rem;
+}
+.rhythm-slot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+/* The stretches after an early finish: not counted, shown as paper. */
+.rhythm-slot[data-used="false"] {
+  background: var(--color-paper-deep);
+}
+.rhythm-bar {
+  display: block;
+  width: 100%;
+  background: var(--color-ink);
+  transform-origin: 50% 0;
+}
+.rhythm:not(.rhythm-compact) .rhythm-bar {
+  animation: bar-grow 260ms steps(4, end) both;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Things arrive in a few hard steps, like a slow page loading. */
+.rise {
+  animation: rise 300ms steps(3, end) both;
+}
+.rise.d1 {
+  animation-delay: 140ms;
+}
+.rise.d2 {
+  animation-delay: 380ms;
+}
+.rise.d3 {
+  animation-delay: 620ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+
+.results-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.results-dots button {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper);
+  cursor: pointer;
+}
+.results-dots button[data-state="seen"] {
+  background: var(--color-ink-faint);
+  border-color: var(--color-ink-faint);
+}
+.results-dots button[data-state="current"] {
+  background: var(--color-ink);
+}
+.results-arrow {
+  padding: 0.2rem 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--color-link);
+  cursor: pointer;
+}
+.results-arrow:disabled {
+  color: var(--color-line);
+  cursor: default;
+}
+
+/* ---- Pasted text -------------------------------------------------------- */
+
+mark.pasted,
+mark[data-pasted] {
+  background: var(--color-pasted);
+  color: inherit;
+  border-bottom: 1.5px dashed var(--color-pasted-edge);
+  border-radius: 2px;
+  padding: 0.05em 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.pasted-swatch {
+  display: inline-block;
+  background: var(--color-pasted);
+  border-bottom: 1.5px dashed var(--color-pasted-edge);
+  border-radius: 2px;
+  padding: 0 0.35em;
+}
+
+/* ---- Document body ------------------------------------------------------ */
+/* The writing is Helvetica Neue like everything else. The title is set bold
+   and tight like a heading; running text is tracked a little less tightly
+   than the interface (-0.03em) so long passages stay easy to read. */
+
+.doc-title {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+}
+
+.prose-critiq {
+  font-family: var(--font-ui);
+  font-size: 1.2rem;
+  line-height: 1.55;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  outline: none;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.prose-critiq > * + * {
+  margin-top: 1.05em;
+}
+.prose-critiq h1,
+.prose-critiq h2,
+.prose-critiq h3,
+.prose-critiq h4 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin-top: 1.7em;
+}
+.prose-critiq h1 {
+  font-size: 1.62em;
+}
+.prose-critiq h2 {
+  font-size: 1.34em;
+}
+.prose-critiq h3,
+.prose-critiq h4 {
+  font-size: 1.14em;
+}
+.prose-critiq > :first-child {
+  margin-top: 0;
+}
+.prose-critiq ul,
+.prose-critiq ol {
+  padding-left: 1.5em;
+}
+.prose-critiq ul {
+  list-style: disc;
+}
+.prose-critiq ol {
+  list-style: decimal;
+}
+.prose-critiq li + li,
+.prose-critiq li > ul,
+.prose-critiq li > ol {
+  margin-top: 0.35em;
+}
+.prose-critiq li::marker {
+  color: var(--color-ink-faint);
+}
+.prose-critiq blockquote {
+  margin-left: 0;
+  padding: 0.1em 0 0.1em 1.1em;
+  color: var(--color-ink-soft);
+  font-style: italic;
+  border-left: 3px solid var(--color-ink);
+}
+.prose-critiq strong {
+  font-weight: 700;
+}
+.prose-critiq a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--color-ink-faint);
+}
+.prose-critiq a:hover {
+  text-decoration-color: var(--color-ink);
+}
+
+/* Editor-only bits */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-ink-faint);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.tiptap {
+  min-height: 55vh;
+  padding-bottom: 30vh;
+}
+.tiptap a {
+  cursor: text;
+}
+
+/* ---- Replay ------------------------------------------------------------- */
+
+.replay-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin: 0 -1px;
+  vertical-align: text-bottom;
+  background: var(--color-pasted-edge);
+  animation: caret-blink 1s steps(2, start) infinite;
+  scroll-margin: 140px 0 220px;
+}
+@keyframes caret-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.replay-range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+}
+.replay-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+.replay-range::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+.replay-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 0;
+  background: var(--color-ink);
+  border: 0;
+}
+.replay-range::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  border-radius: 0;
+  background: var(--color-ink);
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-window,
+  .editor-enter {
+    animation: none !important;
+  }
+  .btn,
+  .btn::before,
+  .btn-go::after,
+  .writing-row,
+  .how-item,
+  .square-tile,
+  .lift,
+  .lift::before,
+  .web-card-body,
+  .calendar-piece {
+    transition: none;
+  }
+  .brain-caudate {
+    opacity: 0.85;
+  }
+  .account-nudge {
+    animation: none;
+  }
+  .brain-region-notes,
+  .brain-region-note,
+  .brain-region-note[data-state] {
+    transition: none;
+    transform: none;
+  }
+  .pronounce-caret {
+    display: none;
+  }
+  .replay-caret,
+  .brain-caudate,
+  .rise,
+  .rhythm .rhythm-bar {
+    animation: none;
+  }
+  .timer-line > span {
+    transition: none;
+  }
+}

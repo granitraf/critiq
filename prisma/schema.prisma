@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// A writer: everything written hangs off one of these (ownerId). Each browser
+// gets one through its writer cookie (src/proxy.ts). Making an account links
+// the browser's writer to it, so the pieces go wherever the account signs in
+// (src/server/current-user.ts).
+model User {
+  id         String     @id @default(cuid())
+  name       String
+  createdAt  DateTime   @default(now())
+  documents  Document[]
+  authUserId String?    @unique
+  authUser   AuthUser?  @relation(fields: [authUserId], references: [id], onDelete: SetNull)
+}
+
+// ---- Accounts ----------------------------------------------------------------
+// The four tables Better Auth keeps (src/server/auth.ts): people with an
+// account, their signed-in sessions, how they sign in (Google, or an email
+// and a hashed password), and short-lived sign-in checks.
+
+model AuthUser {
+  id            String        @id
+  name          String
+  email         String        @unique
+  emailVerified Boolean       @default(false)
+  image         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  sessions      AuthSession[]
+  accounts      AuthAccount[]
+  writer        User?
+}
+
+model AuthSession {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      AuthUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model AuthAccount {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  AuthUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model AuthVerification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  title       String   @default("")
+  // No longer used: documents used to choose a typeface. Everything is set in
+  // Helvetica Neue now. Kept so older databases need no change.
+  font        String   @default("source")
+  // ProseMirror JSON. Written ONLY by the server, by replaying validated
+  // edit steps from the event log. The browser never uploads a document.
+  content     String
+  // The daily game: which photo this piece was written about (an id from
+  // game/photos.json) and which game day it belongs to ("2026-12-10", UTC).
+  // Both are empty for a blank page. One piece per person per day.
+  photoId     String?
+  gameDay     String?
+  // Number of log items applied so far. Doubles as the next Event.seq.
+  version     Int      @default(0)
+  // Id of the last accepted batch, so a retried request is not applied twice.
+  lastBatchId String?
+  // Server-side copy of what was last copied inside the editor, used to
+  // verify that an "internal paste" really is text taken from this document.
+  clipboard   String?
+  // Unguessable id for the public read-only page.
+  shareId     String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  events      Event[]
+  challenge   Challenge?
+
+  @@index([ownerId, updatedAt])
+
+  @@unique([ownerId, gameDay])
+}
+
+// Append-only writing log. Rows are never updated or deleted; database
+// triggers (see the append_only_events migration) enforce that.
+model Event {
+  id         Int      @id @default(autoincrement())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  seq        Int
+  type       String
+  clientTime DateTime
+  serverTime DateTime @default(now())
+  payload    String
+
+  @@unique([documentId, seq])
+}
+
+// One timed, scored run of the daily game: a piece written about the day's
+// photo against the clock. Every piece started from "Start writing" has one;
+// blank pages (and pieces from before the challenge existed) have none.
+// The times are the server's own, except clientStartedAt.
+model Challenge {
+  id              String    @id @default(cuid())
+  documentId      String    @unique
+  document        Document  @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  ownerId         String
+  photoId         String
+  gameDay         String
+  // How long the writer gets, fixed when the piece is created.
+  durationMs      Int
+  // Set when the first edit reaches the server; the deadline follows from it.
+  startedAt       DateTime?
+  deadlineAt      DateTime?
+  // The browser's own timestamp on that first edit. Only used to judge
+  // edits that arrive after the deadline (written offline) by how long
+  // after the start they say they were made.
+  clientStartedAt DateTime?
+  // Set once, when the piece is completed. After this it cannot change.
+  completedAt     DateTime?
+  // "button" (the writer pressed Complete) or "timer" (time ran out).
+  endedBy         String?
+  // How much of the time was used, in milliseconds.
+  usedMs          Int?
+  // True if any of the writing reached the server after the deadline, so
+  // the timing rests on the browser's word. A leaderboard can leave these out.
+  late            Boolean   @default(false)
+  // Kept for comparing pieces with each other and for a leaderboard later.
+  title           String?
+  text            String?
+  words           Int?
+  // Everything the results screens show, as JSON (game/metrics.ts), and the
+  // score with its breakdown (game/scoring.ts).
+  metrics         String?
+  breakdown       String?
+  score           Int?
+  createdAt       DateTime  @default(now())
+
+  @@index([photoId, completedAt])
+  @@index([gameDay, score])
+  @@index([ownerId, completedAt])
+}
