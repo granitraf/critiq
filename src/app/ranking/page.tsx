@@ -22,8 +22,9 @@ export default function RankingPage() {
  */
 async function Ranking() {
   if (!(await getSession())) redirect("/account");
-  const writer = await getCurrentUser();
-  const [all, scores] = await Promise.all([writerAverages(), latestScores(writer.id)]);
+  // Everyone's averages are asked for at the same time as who is reading, not after.
+  const reader = getCurrentUser();
+  const [writer, all, scores] = await Promise.all([reader, writerAverages(), reader.then((w) => latestScores(w.id))]);
   const mine = all.find((w) => w.ownerId === writer.id);
   const averages = all.map((w) => w.average);
   const bars = spread(averages);

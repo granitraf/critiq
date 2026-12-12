@@ -17,7 +17,8 @@ import { formatFolio, formatGameDay, getPhoto, PHOTOS, thumbSrc } from "@/featur
 import { Photo } from "@/features/game/Photo";
 import { RailNav, type RailItem } from "@/features/game/RailNav";
 import { getToday } from "@/features/game/today";
-import { PageNav } from "@/features/site/SiteNav";
+import { PageNav } from "@/features/site/PageNav";
+import { AccountChipFallback, HomeNavFallback, RailAccountFallback, SessionHint } from "@/features/site/SessionHint";
 import { formatPercent, plural, spellLength } from "@/lib/format";
 import { getCurrentUser, getSession } from "@/server/current-user";
 
@@ -119,14 +120,14 @@ export default function HomePage() {
           <Logo size="lg" />
         </a>
         <Pronounced />
-        <Suspense fallback={<div className="mt-8 h-[8.4rem]" />}>
+        <Suspense fallback={<HomeNavFallback className="mt-8" guest={<RailNav items={SECTIONS} className="mt-8" />} />}>
           <HomeNav className="mt-8" />
         </Suspense>
         <div className="rail-nav rail-actions mt-9">
           <form action={startDailyAction}>
             <button type="submit">Write today&rsquo;s photo</button>
           </form>
-          <Suspense fallback={<Link href="/account?mode=sign-in">Log in</Link>}>
+          <Suspense fallback={<RailAccountFallback />}>
             <RailAccount />
           </Suspense>
         </div>
@@ -137,7 +138,7 @@ export default function HomePage() {
         </Suspense>
       </div>
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<AccountChipFallback />}>
         <AccountNudge />
       </Suspense>
 
@@ -149,7 +150,7 @@ export default function HomePage() {
           <div className="min-[1120px]:hidden">
             <Logo size="lg" />
             <Pronounced />
-            <Suspense fallback={<div className="mt-5 h-6" />}>
+            <Suspense fallback={<HomeNavFallback row className="mt-5" guest={<RailNav items={SECTIONS} row className="mt-5" />} />}>
               <HomeNav row className="mt-5" />
             </Suspense>
           </div>
@@ -493,14 +494,19 @@ function ListSkeleton() {
  */
 async function AccountNudge() {
   const session = await getSession();
-  return session ? (
-    <Link href="/account" className="account-chip">
-      Signed in as {session.user.name}
-    </Link>
-  ) : (
-    <Link href="/account" className="account-nudge">
-      Create an account to save your progress!
-    </Link>
+  return (
+    <>
+      <SessionHint signedIn={Boolean(session)} name={session?.user.name} />
+      {session ? (
+        <Link href="/account" className="account-chip">
+          Signed in as {session.user.name}
+        </Link>
+      ) : (
+        <Link href="/account" className="account-nudge">
+          Create an account to save your progress!
+        </Link>
+      )}
+    </>
   );
 }
 

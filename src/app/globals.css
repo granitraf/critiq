@@ -512,15 +512,19 @@ body {
     transform: translateX(-1px) rotate(-0.5deg);
   }
 }
-/* Once signed in: just who you are, quietly. */
+/* Once signed in: who you are, set like the links above it, in their grey. */
 .account-chip {
   position: fixed;
   left: 1rem;
   bottom: 1rem;
   z-index: 20;
-  padding: 0.35rem 0.6rem;
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
+  max-width: calc(100vw - 2rem);
+  padding: 0.55rem 0.8rem 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  color: var(--color-ink-faint);
   background: var(--color-paper);
 }
 .account-chip:hover {
@@ -534,7 +538,8 @@ body {
   }
   /* In the left-hand column it is one more of the section links: the same
      size, in the link blue, with no box round it. */
-  .account-nudge {
+  .account-nudge,
+  .account-chip {
     max-width: 14.25rem;
     padding: 0;
     font-size: 1.61rem;
@@ -2816,4 +2821,25 @@ mark[data-pasted] {
   .timer-line > span {
     transition: none;
   }
+}
+
+/* ---- The price of a printed book (the book builder) ---------------------------------- */
+
+.quote {
+  max-width: 26rem;
+  border-top: 1px solid var(--color-ink);
+}
+.quote > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.quote > .quote-total {
+  color: var(--color-ink);
+  font-weight: 500;
+  border-bottom-color: var(--color-ink);
 }

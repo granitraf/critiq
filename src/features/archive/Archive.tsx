@@ -6,49 +6,51 @@ import { getPhoto, thumbSrc } from "@/features/game/daily";
 import { layoutWeb, linkByTerms } from "@/features/web/graph";
 import { plural } from "@/lib/format";
 import { pieceTerms } from "./terms";
+import type { ViewId } from "./views";
 
 /**
- * A writer's archive on the account page, to be looked at several ways: as
- * rows, as a square of photos, as a web of pieces joined by the words they
- * share, or as a calendar. The view is in the address (?view=web), so each
- * one can be linked to and needs no script.
+ * A writer's archive, to be looked at several ways: as rows, as a square of
+ * photos, as a web of pieces joined by the words they share, or as a calendar.
+ * Each view is drawn here, on the server; src/features/archive/ArchiveViews.tsx
+ * shows one at a time. With nothing written yet each view still shows its own
+ * shape, empty, so the tabs can be tried from the first day.
+ *
+ * `today` is the game day ("2026-12-12"): the month an empty calendar shows.
  */
-export const VIEWS = [
-  { id: "list", label: "List" },
-  { id: "square", label: "Square" },
-  { id: "web", label: "Web" },
-  { id: "calendar", label: "Calendar" },
-] as const;
+export function archiveViews(docs: DocumentSummary[], today: string): Record<ViewId, React.ReactNode> {
+  return {
+    list: docs.length ? (
+      <WritingList docs={docs} className="mt-3" />
+    ) : (
+      <p className="py-9 text-ink-soft">Nothing here yet. Your pieces will be listed here, newest first, as you write them.</p>
+    ),
+    square: docs.length ? <SquareView docs={docs} /> : <EmptySquare />,
+    web: docs.length ? <WebView docs={docs} /> : <EmptyWeb />,
+    calendar: <CalendarView docs={docs} today={today} />,
+  };
+}
 
-export type ViewId = (typeof VIEWS)[number]["id"];
-
-export const toView = (value: string | undefined): ViewId => VIEWS.find((v) => v.id === value)?.id ?? "list";
-
-export function ViewTabs({ current }: { current: ViewId }) {
+function EmptySquare() {
   return (
-    <nav className="view-tabs" aria-label="Ways to view your writing">
-      {VIEWS.map((view) => (
-        <Link
-          key={view.id}
-          href={view.id === "list" ? "/archive" : `/archive?view=${view.id}`}
-          scroll={false}
-          aria-current={view.id === current ? "page" : undefined}
-        >
-          {view.label}
-        </Link>
-      ))}
-    </nav>
+    <>
+      <ul className="archive-square mt-5" aria-hidden>
+        {Array.from({ length: 8 }, (_, i) => (
+          <li key={i} className="p-[0.6rem]">
+            <div className="aspect-square bg-paper-deep" />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-ink-soft">Nothing here yet. Each piece you write takes a square, with its photo.</p>
+    </>
   );
 }
 
-export function Archive({ docs, view }: { docs: DocumentSummary[]; view: ViewId }) {
-  if (docs.length === 0) {
-    return <p className="py-9 text-ink-soft">Nothing here yet. Your pieces will be kept here, every way round, as you write them.</p>;
-  }
-  if (view === "square") return <SquareView docs={docs} />;
-  if (view === "web") return <WebView docs={docs} />;
-  if (view === "calendar") return <CalendarView docs={docs} />;
-  return <WritingList docs={docs} className="mt-3" />;
+function EmptyWeb() {
+  return (
+    <div className="mt-5 grid h-[22rem] place-items-center bg-paper-deep px-6 text-center text-ink-soft">
+      <p>Nothing here yet. Your pieces will be joined here by the words they share.</p>
+    </div>
+  );
 }
 
 /* ---- Square: every piece as a square photo, in a grid ------------------------------ */
@@ -191,15 +193,17 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** "2026-12-12": the day a piece belongs to. */
 const dateOf = (doc: DocumentSummary) => doc.gameDay ?? doc.updatedAt.toISOString().slice(0, 10);
 
-function CalendarView({ docs }: { docs: DocumentSummary[] }) {
+function CalendarView({ docs, today }: { docs: DocumentSummary[]; today: string }) {
   // One piece per day: the photo piece if there is one.
   const byDay = new Map<string, DocumentSummary[]>();
   for (const doc of docs) byDay.set(dateOf(doc), [...(byDay.get(dateOf(doc)) ?? []), doc]);
   for (const list of byDay.values()) list.sort((a, b) => Number(Boolean(b.photoId)) - Number(Boolean(a.photoId)));
-  const months = [...new Set([...byDay.keys()].map((d) => d.slice(0, 7)))].sort().reverse();
+  // With nothing written, this month, empty.
+  const months = [...new Set([...byDay.keys(), ...(docs.length ? [] : [today])].map((d) => d.slice(0, 7)))].sort().reverse();
 
   return (
     <div className="mt-5 space-y-10">
+      {docs.length === 0 ? <p className="text-ink-soft">Nothing here yet. Each day you write on shows its photo.</p> : null}
       {months.map((month) => {
         const [year, m] = month.split("-").map(Number);
         const first = new Date(Date.UTC(year, m - 1, 1));

@@ -44,13 +44,13 @@ export async function emailAction(_: EmailFormState, form: FormData): Promise<Em
     }
     throw err;
   }
-  redirect("/account?welcome=1");
+  redirect("/");
 }
 
 /** Sends the visitor to Google; Google sends them back to /api/auth/callback/google, signed in. */
 export async function googleAction() {
   if (!GOOGLE_SIGN_IN) redirect("/account");
-  const result = await auth.api.signInSocial({ body: { provider: "google", callbackURL: "/account?welcome=1" }, headers: await headers() });
+  const result = await auth.api.signInSocial({ body: { provider: "google", callbackURL: "/" }, headers: await headers() });
   redirect(result.url ?? "/account");
 }
 

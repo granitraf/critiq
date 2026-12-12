@@ -36,6 +36,8 @@ export const auth = betterAuth({
     // A year, renewed once a day while in use: people write here daily.
     expiresIn: 60 * 60 * 24 * 365,
     updateAge: 60 * 60 * 24,
+    // The session is also kept, signed, in a cookie for five minutes at a time, so most pages need not ask the database who is reading.
+    cookieCache: { enabled: true, maxAge: 5 * 60 },
   },
   account: { modelName: "authAccount" },
   verification: { modelName: "authVerification" },

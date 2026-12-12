@@ -10,7 +10,7 @@ import { getCurrentUser, getSession } from "@/server/current-user";
 
 export const metadata = { title: "Your account · critiq" };
 
-type Search = Promise<{ welcome?: string; mode?: string }>;
+type Search = Promise<{ mode?: string }>;
 
 export default function AccountPage({ searchParams }: { searchParams: Search }) {
   return (
@@ -31,12 +31,11 @@ async function Account({ searchParams }: { searchParams: Search }) {
 
   // Asking for the writer links this browser's pieces to the account the first time it is seen.
   await getCurrentUser();
-  const search = await searchParams;
 
   return (
     <>
       <Heading as="h1" size="xl" className="mt-12">
-        {search.welcome === "1" ? "You’re in. Your writing is saved." : "Your account"}
+        Your account
       </Heading>
       <p className="lift mt-6 text-ink">
         Signed in as <strong className="font-medium">{session.user.name}</strong> ({session.user.email}). Everything you write is kept with your account, so it

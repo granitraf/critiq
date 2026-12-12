@@ -7,8 +7,10 @@ import { listDocuments } from "@/features/documents/store";
 import { pieceTitle } from "@/features/documents/WritingList";
 import { formatGameDay, getPhoto, PHOTOS, thumbSrc, type GamePhoto } from "@/features/game/daily";
 import { getToday } from "@/features/game/today";
+import { QuoteForm } from "@/features/lulu/QuoteForm";
 import { SiteShell } from "@/features/site/SiteNav";
 import { getCurrentUser, getSession } from "@/server/current-user";
+import { LULU_READY, LULU_SANDBOX, MIN_PAGES, SHIPPING_LEVELS } from "@/server/lulu";
 
 export const metadata = { title: "Book builder · critiq" };
 
@@ -22,13 +24,13 @@ export default function BookPage() {
 
 /**
  * The book builder: how far along the writer's book is, how its pages will
- * look, and the covers it can have. Ordering a printed copy (through Lulu) is
- * not built yet; it will start from here.
+ * look, and the covers it can have. With Lulu's keys set (src/server/lulu.ts) it prices
+ * a printed copy; paying for one, and so ordering, is not built yet.
  */
 async function BookBuilder() {
   const session = await getSession();
   if (!session) redirect("/account");
-  const [docs, today] = await Promise.all([listDocuments((await getCurrentUser()).id), getToday()]);
+  const [docs, today] = await Promise.all([getCurrentUser().then((writer) => listDocuments(writer.id)), getToday()]);
   const written = docs.filter((d) => d.gameDay && d.words > 0);
   const stats = bookStats(written.map((d) => ({ gameDay: d.gameDay!, words: d.words, chars: d.chars, pastedPct: d.pastedPct })));
   const latest = written.find((d) => getPhoto(d.photoId));
@@ -122,10 +124,15 @@ async function BookBuilder() {
           {ready
             ? "You have enough entries. Ordering a printed copy, bound and delivered to your door, is not open yet."
             : `Ordering opens once you have ${BOOK_DAYS} entries: a physical copy, printed, bound and delivered to your door.`}
+          {LULU_READY ? " Until then, you can see what a copy of your book as it stands would cost, delivered." : ""}
         </p>
-        <button type="button" className="btn mt-5" disabled>
-          Order your book
-        </button>
+        {LULU_READY ? (
+          <QuoteForm levels={SHIPPING_LEVELS} minPages={MIN_PAGES} sandbox={LULU_SANDBOX} />
+        ) : (
+          <button type="button" className="btn mt-5" disabled>
+            Order your book
+          </button>
+        )}
       </section>
     </>
   );

@@ -3,36 +3,10 @@ import { Suspense } from "react";
 import { Logo } from "@/features/brand/Brand";
 import { Pronounced } from "@/features/brand/Pronounced";
 import { startDailyAction } from "@/features/game/actions";
+import { PageNav, type PageId } from "./PageNav";
+import { SessionHint } from "./SessionHint";
 
-/**
- * The pages a signed-in writer moves between, as listed down the left.
- * Without an account the home page lists its own sections there instead.
- */
-export const PAGES = [
-  { id: "home", href: "/", label: "Home" },
-  { id: "archive", href: "/archive", label: "Archive" },
-  { id: "book", href: "/book", label: "Book builder" },
-  { id: "ranking", href: "/ranking", label: "Ranking" },
-] as const;
-
-export type PageId = (typeof PAGES)[number]["id"];
-
-/** The list of pages, in the same large type as the home page's list of sections. The page being read is in ink. */
-export function PageNav({ current, row = false, className = "" }: { current: PageId; row?: boolean; className?: string }) {
-  return (
-    <nav aria-label="Pages" className={className}>
-      <ul className={`rail-nav ${row ? "rail-nav-row" : ""}`}>
-        {PAGES.map((page) => (
-          <li key={page.id}>
-            <Link href={page.href} aria-current={current === page.id ? "true" : undefined}>
-              {page.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
+export { PAGES, PageNav, type PageId } from "./PageNav";
 
 /**
  * The frame of a signed-in page (archive, book builder, ranking): the logo,
@@ -43,6 +17,8 @@ export function PageNav({ current, row = false, className = "" }: { current: Pag
 export function SiteShell({ current, children }: { current: PageId; children: React.ReactNode }) {
   return (
     <>
+      {/* These pages are for accounts only, so whoever is reading one is signed in. */}
+      <SessionHint signedIn />
       <aside className="fixed top-7 left-8 z-10 hidden min-[1120px]:block">
         <Link href="/" className="block" aria-label="critiq, the front page">
           <Logo size="lg" />
