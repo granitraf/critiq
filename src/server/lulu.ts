@@ -28,28 +28,32 @@ export const BOOK_PACKAGE = "0583X0827.FC.STD.PB.060UW444.MXX";
 /** A perfect-bound paperback needs at least this many pages; a shorter book is padded with blanks. */
 export const MIN_PAGES = 32;
 
+/** The speeds Lulu posts at, slowest first. Which of them a country has is asked each time (shippingOptions). */
 export const SHIPPING_LEVELS = [
-  { id: "MAIL", label: "Standard post (slowest)" },
+  { id: "MAIL", label: "Standard post" },
   { id: "PRIORITY_MAIL", label: "Priority post" },
-  { id: "GROUND", label: "Ground courier (US)" },
-  { id: "EXPEDITED", label: "Expedited (2 days)" },
-  { id: "EXPRESS", label: "Express (overnight)" },
+  { id: "GROUND", label: "Ground courier" },
+  { id: "EXPEDITED", label: "Expedited courier" },
+  { id: "EXPRESS", label: "Express courier" },
 ] as const;
 export type ShippingLevel = (typeof SHIPPING_LEVELS)[number]["id"];
 export const toShippingLevel = (value: unknown): ShippingLevel => SHIPPING_LEVELS.find((l) => l.id === value)?.id ?? "MAIL";
 
+/** Where a book goes, in Lulu's own field names. Made from the form by features/lulu/address.ts. */
 export type LuluAddress = {
   name?: string;
   street1: string;
   street2?: string;
   city: string;
-  /** Two letters, for countries that have states or provinces (US, CA, AU…). */
+  /** Needed for some countries (US, CA, AU, JP…): see features/lulu/places.ts. */
   state_code?: string;
   postcode: string;
   /** Two letters: "US", "GB". */
   country_code: string;
   /** The carriers ask for one. */
   phone_number: string;
+  /** Needed by customs in a few countries (BR, MX, AR, CL, PE). */
+  recipient_tax_id?: string;
 };
 
 /** Something Lulu said no to, in words fit to show. */
@@ -57,6 +61,8 @@ export class LuluError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** The address field Lulu found fault with ("postcode", "state"), if it named one. */
+    readonly field?: string,
   ) {
     super(message);
   }
@@ -94,13 +100,31 @@ async function lulu<T>(path: string, init: { method?: string; body?: unknown } =
     token = null;
     res = await send();
   }
-  if (!res.ok) throw new LuluError(explain(await res.json().catch(() => null), res.status), res.status);
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new LuluError(explain(body, res.status), res.status, faultyField(body));
+  }
   return (await res.json()) as T;
+}
+
+/** The address field named in Lulu's complaint: {"shipping_address":{"detail":{"errors":[{"path":"postcode",…}]}}}. */
+function faultyField(body: unknown): string | undefined {
+  const errors = (body as { shipping_address?: { detail?: { errors?: { path?: unknown }[] } } } | null)?.shipping_address?.detail?.errors;
+  const path = Array.isArray(errors) ? errors[0]?.path : undefined;
+  return typeof path === "string" ? path : undefined;
 }
 
 /** Lulu's errors come as nested lists of messages by field; this picks out the first few. */
 function explain(body: unknown, status: number): string {
   if (status === 429) return "Too many requests to the printer just now. Try again in a minute.";
+  // A fault in the address comes with a sentence of its own: use that.
+  const address = (body as { shipping_address?: { detail?: { errors?: { message?: unknown; path?: unknown }[] } } } | null)?.shipping_address?.detail?.errors;
+  if (Array.isArray(address) && typeof address[0]?.message === "string") {
+    const { message, path } = address[0];
+    if (path === "state" && /is required/.test(message)) return "Add the state or region.";
+    if (path === "recipient_tax_id" && /is required/.test(message)) return "Customs there ask for the recipient’s tax number.";
+    return message.length > 240 ? `${message.slice(0, 240)}…` : message;
+  }
   const found: string[] = [];
   const walk = (value: unknown, field?: string) => {
     if (found.length >= 3) return;
@@ -151,6 +175,42 @@ export async function quoteBook(input: { pages: number; quantity?: number; addre
     tax: cost.total_tax,
     total: cost.total_cost_incl_tax,
   };
+}
+
+export type ShippingOption = {
+  level: ShippingLevel;
+  /** "FedEx International Priority". */
+  carrier: string;
+  /** When it should arrive, earliest and latest: "2026-12-28". Printing time is included. */
+  from: string;
+  to: string;
+};
+
+/** The ways a book of this many pages can be sent to an address, slowest first. Different countries have different ones. */
+export async function shippingOptions(input: { pages: number; address: LuluAddress }): Promise<ShippingOption[]> {
+  const a = input.address;
+  const found = await lulu<{ level: string; carrier_service_name?: string; min_delivery_date?: string; max_delivery_date?: string; is_active?: boolean }[]>(
+    "/shipping-options/",
+    {
+      method: "POST",
+      body: {
+        line_items: [{ pod_package_id: BOOK_PACKAGE, page_count: Math.max(MIN_PAGES, input.pages), quantity: 1 }],
+        shipping_address: {
+          street1: a.street1,
+          city: a.city,
+          postcode: a.postcode,
+          country: a.country_code,
+          ...(a.state_code ? { state_code: a.state_code } : {}),
+        },
+      },
+    },
+  );
+  const order = SHIPPING_LEVELS.map((l) => l.id as string);
+  const seen = new Set<string>();
+  return found
+    .filter((o) => o.is_active !== false && order.includes(o.level) && !seen.has(o.level) && seen.add(o.level))
+    .sort((x, y) => order.indexOf(x.level) - order.indexOf(y.level))
+    .map((o) => ({ level: o.level as ShippingLevel, carrier: o.carrier_service_name ?? "", from: o.min_delivery_date ?? "", to: o.max_delivery_date ?? "" }));
 }
 
 export type PrintJob = { id: number; status: { name: string; message?: string }; external_id?: string };

@@ -19,6 +19,7 @@ model User {
   name       String
   createdAt  DateTime   @default(now())
   documents  Document[]
+  book       Book?
   authUserId String?    @unique
   authUser   AuthUser?  @relation(fields: [authUserId], references: [id], onDelete: SetNull)
 }
@@ -114,6 +115,7 @@ model Document {
   updatedAt   DateTime @updatedAt
   events      Event[]
   challenge   Challenge?
+  bookEntry   BookEntry?
 
   @@index([ownerId, updatedAt])
 
@@ -178,4 +180,28 @@ model Challenge {
   @@index([photoId, completedAt])
   @@index([gameDay, score])
   @@index([ownerId, completedAt])
+}
+
+// What the writer has decided about one piece for their printed book
+// (src/features/book/entries.server.ts). The piece itself is never changed.
+model BookEntry {
+  documentId   String   @id
+  document     Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  // With more pieces than a book holds: true puts this one in, false leaves
+  // it out, null leaves it to the default (the earliest thirty).
+  included     Boolean?
+  // The piece tidied for print (src/features/book/polish.ts) and the text it
+  // was made from. Used only while the piece still reads as it did then.
+  polished     String?
+  polishedFrom String?
+  updatedAt    DateTime @updatedAt
+}
+
+// A writer's book as a whole: for now, which of the three covers they chose
+// (src/features/book/book.ts). No row means they have not chosen.
+model Book {
+  writerId  String   @id
+  writer    User     @relation(fields: [writerId], references: [id], onDelete: Cascade)
+  cover     String   @default("photo")
+  updatedAt DateTime @updatedAt
 }

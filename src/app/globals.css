@@ -1379,6 +1379,239 @@ body {
 
 /* ---- The book (an example on the home page; yours on the account page) -------------------------------------------------------- */
 
+/* The book builder's path: the steps in a row, a number over a name over
+   where the step stands. A finished step's number is filled in. */
+.book-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  border-top: 2px solid var(--color-ink);
+}
+.book-steps a {
+  display: block;
+  height: 100%;
+  padding: 0.7rem 0.9rem 0.8rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.book-steps-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 2px solid var(--color-ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.book-steps a[data-done] .book-steps-n {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.book-steps-name {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+}
+.book-steps-status {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.86rem;
+  letter-spacing: -0.035em;
+  color: var(--color-ink-faint);
+}
+.book-steps a:hover .book-steps-name {
+  color: var(--color-link);
+}
+.book-step {
+  margin-top: 4.5rem;
+  scroll-margin-top: 1.5rem;
+}
+/* Under each cover: its name, and the button that chooses it. The chosen
+   cover is framed in blue. */
+.book-cover-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  letter-spacing: -0.03em;
+}
+.book-cover-pick .quiet-btn {
+  padding-right: 0;
+}
+.book-cover-chosen {
+  font-weight: 500;
+  color: var(--color-link);
+}
+.book-covers li[data-chosen] .book-cover {
+  outline: 3px solid var(--color-link);
+  outline-offset: 4px;
+}
+
+/* The delivery form (step four). Likely addresses drop down under the street
+   as it is typed; the delivery speeds the printer offers are a list to pick
+   from, each with its price to the right. */
+.address-lookup {
+  position: relative;
+}
+.address-suggestions {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  border-top: 0;
+  box-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.28);
+}
+.address-suggestions li {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.98rem;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+.address-suggestions li + li {
+  border-top: 1px solid var(--color-line);
+}
+.address-suggestions li[aria-selected="true"] {
+  background: var(--color-link);
+  color: #fff;
+}
+.line-field[aria-invalid="true"] {
+  border-bottom-color: var(--color-warn);
+}
+.delivery-options {
+  border-top: 2px solid var(--color-ink);
+}
+.delivery-options legend {
+  padding-bottom: 0.4rem;
+}
+.delivery-option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--color-line);
+  cursor: pointer;
+}
+.delivery-option input {
+  flex: none;
+  accent-color: var(--color-link);
+  transform: translateY(0.1rem);
+}
+.delivery-option-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+.delivery-option-note {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-faint);
+}
+.delivery-option-price {
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.delivery-option:has(input:checked) .delivery-option-price {
+  color: var(--color-link);
+}
+
+/* The book builder's list of pieces: a row each, what could be tidied under
+   the title, and its buttons to the right. A piece left out of the book is
+   greyed. The changes are shown as words struck out and words put in. */
+.book-pieces {
+  border-top: 1px solid var(--color-line);
+}
+.book-piece {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.book-piece-text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.book-piece-title {
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+.book-piece-title:hover {
+  color: var(--color-link);
+}
+.book-piece-meta,
+.book-piece-state,
+.book-piece-changes {
+  font-size: 0.9rem;
+  letter-spacing: -0.03em;
+  color: var(--color-ink-faint);
+}
+.book-piece-meta {
+  white-space: nowrap;
+}
+.book-piece-state {
+  margin-top: 0.2rem;
+}
+.book-piece-state[data-state="untidy"] {
+  color: var(--color-warn);
+}
+.book-piece-state[data-state="polished"] {
+  color: var(--color-good);
+}
+.book-piece[data-out] .book-piece-title,
+.book-piece[data-out] .book-piece-state {
+  color: var(--color-ink-faint);
+}
+.book-piece-changes {
+  margin-top: 0.35rem;
+}
+.book-piece-changes summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.book-piece-changes summary:hover {
+  color: var(--color-ink);
+}
+.book-piece-changes p {
+  margin-top: 0.45rem;
+  max-width: 44rem;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+  white-space: pre-line;
+}
+.book-piece-changes del {
+  color: var(--color-warn);
+  text-decoration: line-through;
+}
+.book-piece-changes ins {
+  color: var(--color-good);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.book-piece-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* An open A5 book, to scale (two 148 x 210 mm pages side by side): the photo
    on the left-hand page, the words facing it, and a soft shadow down the fold. */
 .book-spread {

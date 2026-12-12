@@ -6,7 +6,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { listDocuments } from "@/features/documents/store";
 import { pieceTitle } from "@/features/documents/WritingList";
 import { challengeDurationMs } from "@/features/game/challenge";
 import { formatGameDay, getPhoto, PHOTOS, type GamePhoto } from "@/features/game/daily";
@@ -14,16 +13,17 @@ import { spellLength } from "@/lib/format";
 import { db } from "@/server/db";
 import { coverDimensions, LULU_READY, MIN_PAGES } from "@/server/lulu";
 import { bookStats } from "./book";
+import { bookEntries } from "./entries.server";
 import { buildCover, buildInterior, coverSize, type CoverDesign } from "./pdf";
 
 /** A photo's JPEG from public/photos, or null if the file is gone. Ids come from photos.json, never from a request. */
 const photoFile = (photo: GamePhoto) => readFile(path.join(process.cwd(), "public", photo.src)).catch(() => null);
 
-/** The writer's pieces for the book: one per game day, oldest first, with words in them. */
+/** The writer's pieces that go in the book, oldest first, each with the words to print (bookText). */
 async function gather(writerId: string) {
-  const [writer, docs] = await Promise.all([db.user.findUnique({ where: { id: writerId }, select: { name: true } }), listDocuments(writerId)]);
-  const written = docs.filter((d) => d.gameDay && d.words > 0).sort((a, b) => a.gameDay!.localeCompare(b.gameDay!));
-  const stats = bookStats(written.map((d) => ({ gameDay: d.gameDay!, words: d.words, chars: d.chars, pastedPct: d.pastedPct })));
+  const [writer, { entries }] = await Promise.all([db.user.findUnique({ where: { id: writerId }, select: { name: true } }), bookEntries(writerId)]);
+  const written = entries.filter((e) => e.inBook);
+  const stats = bookStats(written.map((d) => ({ gameDay: d.gameDay, words: d.words, chars: d.chars, pastedPct: d.pastedPct })));
   return { author: writer?.name || "Writer", written, stats };
 }
 
@@ -35,8 +35,8 @@ export async function interiorPdf(writerId: string) {
       const photo = getPhoto(doc.photoId);
       return {
         title: pieceTitle(doc),
-        day: formatGameDay(doc.gameDay!),
-        text: doc.text,
+        day: formatGameDay(doc.gameDay),
+        text: doc.bookText,
         photo: photo ? await photoFile(photo) : null,
         photographer: photo?.author ?? null,
       };

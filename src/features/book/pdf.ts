@@ -12,6 +12,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import PDFDocument from "pdfkit";
+import type { CoverDesign } from "./book";
 
 const INCH = 72;
 /** Extra paper on every edge, cut off after printing. */
@@ -325,9 +326,7 @@ export const countWord = (n: number) => WORDS[n] ?? TENS[n] ?? String(n);
 
 /* ---- The cover ---------------------------------------------------------------------- */
 
-export const COVER_DESIGNS = ["photo", "type", "grid"] as const;
-export type CoverDesign = (typeof COVER_DESIGNS)[number];
-export const toCoverDesign = (value: unknown): CoverDesign => COVER_DESIGNS.find((d) => d === value) ?? "photo";
+export { COVER_DESIGNS, toCoverDesign, type CoverDesign } from "./book";
 
 /**
  * How big the cover sheet is, if the printer cannot be asked: both covers

@@ -54,3 +54,24 @@ export function bookStats(pieces: BookPiece[]): BookStats {
     pages,
   };
 }
+
+/**
+ * Which pieces go in the book. It holds BOOK_DAYS of them. With no more than
+ * that written, all go in. With more, the earliest BOOK_DAYS do unless the
+ * writer has said otherwise: `included` is their word on a piece (true: put
+ * it in, false: leave it out, null: no word). `pieces` is oldest first; the
+ * ids come back in the same order.
+ */
+export function chooseForBook(pieces: { id: string; included: boolean | null }[]): string[] {
+  if (pieces.length <= BOOK_DAYS) return pieces.map((p) => p.id);
+  return pieces
+    .filter((p, index) => p.included ?? index < BOOK_DAYS)
+    .slice(0, BOOK_DAYS)
+    .map((p) => p.id);
+}
+
+/** The three covers a book can have: a photograph, type only, or every photo in a grid. */
+export const COVER_DESIGNS = ["photo", "type", "grid"] as const;
+export type CoverDesign = (typeof COVER_DESIGNS)[number];
+export const COVER_NAMES: Record<CoverDesign, string> = { photo: "Photograph", type: "Type only", grid: "Every photo" };
+export const toCoverDesign = (value: unknown): CoverDesign => COVER_DESIGNS.find((d) => d === value) ?? "photo";
