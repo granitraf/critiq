@@ -14,7 +14,7 @@ export const BOOK_FORMAT = { name: "A5", widthMm: 148, heightMm: 210 };
 /** About how many words fit on an A5 page of text. */
 export const WORDS_PER_PAGE = 280;
 
-/** Title page, a page about how it was written, contents, and a blank before the first piece. */
+/** Title page, a page about how it was written, contents, and the photographers' page at the back. */
 export const FRONT_PAGES = 4;
 
 export type BookPiece = { gameDay: string; words: number; chars: number; pastedPct: number };

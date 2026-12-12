@@ -69,7 +69,13 @@ async function BookBuilder() {
             />
           )}
         </div>
-        <p className="fine mt-3">{latest ? "Your latest spread, as it will be printed." : "Your first spread will look like this."}</p>
+        <p className="fine mt-3">
+          {latest ? "Your latest spread, as it will be printed." : "Your first spread will look like this."}{" "}
+          <a href="/api/book/pdf?part=interior" target="_blank" rel="noopener" className="link">
+            Open every page as the print file
+          </a>
+          .
+        </p>
       </section>
 
       <section className="mt-16" aria-labelledby="covers-heading">
@@ -84,7 +90,12 @@ async function BookBuilder() {
               <p className="book-cover-title">{session.user.name}</p>
               <p className="book-cover-sub">Thirty photographs, thirty pieces</p>
             </div>
-            <p className="fine mt-2">Photograph</p>
+            <p className="fine mt-2">
+              Photograph &middot;{" "}
+              <a href="/api/book/pdf?part=cover&design=photo" target="_blank" rel="noopener" className="link">
+                print file
+              </a>
+            </p>
           </li>
           <li>
             <div className="book-cover book-cover-type" aria-hidden>
@@ -97,7 +108,12 @@ async function BookBuilder() {
               </p>
               <p className="book-cover-sub">{session.user.name}</p>
             </div>
-            <p className="fine mt-2">Type only</p>
+            <p className="fine mt-2">
+              Type only &middot;{" "}
+              <a href="/api/book/pdf?part=cover&design=type" target="_blank" rel="noopener" className="link">
+                print file
+              </a>
+            </p>
           </li>
           <li>
             <div className="book-cover book-cover-grid" aria-hidden>
@@ -108,7 +124,12 @@ async function BookBuilder() {
               </div>
               <p className="book-cover-title">{session.user.name}</p>
             </div>
-            <p className="fine mt-2">Every photo</p>
+            <p className="fine mt-2">
+              Every photo &middot;{" "}
+              <a href="/api/book/pdf?part=cover&design=grid" target="_blank" rel="noopener" className="link">
+                print file
+              </a>
+            </p>
           </li>
         </ul>
         <p className="fine mt-4">

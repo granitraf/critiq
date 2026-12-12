@@ -6,8 +6,8 @@ import { quoteAction, type QuoteState } from "./actions";
 type Level = { id: string; label: string };
 
 /**
- * Where should the book go? Asks the printer what a copy costs delivered
- * there, and shows the sum. Paying, and so ordering, is not open yet.
+ * Where should the book go? Prices a copy delivered there (the
+ * printer's charge plus the margin in price.ts) and shows it. Paying, and so ordering, is not open yet.
  */
 export function QuoteForm({
   levels,
@@ -21,8 +21,7 @@ export function QuoteForm({
   sandbox: boolean;
 }) {
   const [state, action, pending] = useActionState<QuoteState, FormData>(quoteAction, {});
-  const { quote, values = {} } = state;
-  const money = (amount: string) => `${Number(amount).toFixed(2)} ${quote?.currency ?? ""}`;
+  const { price, values = {} } = state;
 
   return (
     <form action={action} className="mt-6 space-y-5">
@@ -75,43 +74,27 @@ export function QuoteForm({
         </p>
       ) : null}
 
-      {quote ? (
+      {price ? (
         <dl className="quote" aria-live="polite">
-          <div>
-            <dt>Printing, {Math.max(minPages, state.pages ?? 0)} pages</dt>
-            <dd>{money(quote.printing)}</dd>
-          </div>
-          <div>
-            <dt>Delivery</dt>
-            <dd>{money(quote.shipping)}</dd>
-          </div>
-          {Number(quote.handling) > 0 ? (
-            <div>
-              <dt>Handling</dt>
-              <dd>{money(quote.handling)}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt>Tax</dt>
-            <dd>{money(quote.tax)}</dd>
-          </div>
           <div className="quote-total">
-            <dt>One copy, delivered</dt>
-            <dd>{money(quote.total)}</dd>
+            <dt>One copy, {Math.max(minPages, state.pages ?? 0)} pages, delivered</dt>
+            <dd>
+              {price.amount} {price.currency}
+            </dd>
           </div>
         </dl>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
         <button type="submit" className="btn btn-go" disabled={pending}>
-          {pending ? "Asking the printer" : quote ? "Price it again" : "See the price"}
+          {pending ? "Asking the printer" : price ? "Price it again" : "See the price"}
         </button>
         <button type="button" className="btn" disabled>
           Order your book
         </button>
       </div>
       <p className="fine">
-        This is what the printer charges for one copy. Paying is not open yet, so nothing is ordered.
+        Printing, delivery and tax are included. Paying is not open yet, so nothing is ordered.
         {sandbox ? " Connected to the printer’s test system." : ""}
       </p>
     </form>

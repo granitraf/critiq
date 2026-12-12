@@ -200,3 +200,12 @@ export async function createPrintJob(input: {
 export async function getPrintJob(id: number): Promise<PrintJob> {
   return lulu<PrintJob>(`/print-jobs/${id}/`);
 }
+
+/** The size of the cover sheet (back, spine and front, with bleed) for a book of this many pages, in points. */
+export async function coverDimensions(pages: number): Promise<{ width: number; height: number }> {
+  const size = await lulu<{ width: string; height: string }>("/cover-dimensions/", {
+    method: "POST",
+    body: { pod_package_id: BOOK_PACKAGE, interior_page_count: Math.max(MIN_PAGES, pages), unit: "pt" },
+  });
+  return { width: Number(size.width), height: Number(size.height) };
+}

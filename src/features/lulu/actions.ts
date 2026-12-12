@@ -1,20 +1,20 @@
 "use server";
 
-import { bookStats } from "@/features/book/book";
-import { listDocuments } from "@/features/documents/store";
+import { interiorPdf } from "@/features/book/files.server";
 import { isCountry } from "./countries";
+import { bookPrice } from "./price";
 import { getCurrentUser, getSession } from "@/server/current-user";
-import { LULU_READY, LuluError, quoteBook, toShippingLevel, type Quote } from "@/server/lulu";
+import { LULU_READY, LuluError, quoteBook, toShippingLevel } from "@/server/lulu";
 
 /** `values` is what was typed, handed back so the form keeps it after asking. */
-export type QuoteState = { error?: string; quote?: Quote; pages?: number; values?: Record<string, string> };
+export type QuoteState = { error?: string; price?: { amount: string; currency: string }; pages?: number; values?: Record<string, string> };
 
 const field = (form: FormData, name: string, max = 120) =>
   String(form.get(name) ?? "")
     .trim()
     .slice(0, max);
 
-/** What a printed copy of the writer's book, as it stands, would cost delivered to the address given. Orders nothing. */
+/** What a printed copy of the writer's book, as it stands, is sold for delivered to the address given. Orders nothing. */
 export async function quoteAction(_: QuoteState, form: FormData): Promise<QuoteState> {
   const values = Object.fromEntries(["street1", "city", "state", "postcode", "country", "phone", "shipping"].map((name) => [name, field(form, name)]));
   if (!(await getSession())) return { values, error: "Sign in to price your book." };
@@ -32,11 +32,12 @@ export async function quoteAction(_: QuoteState, form: FormData): Promise<QuoteS
     return { values, error: "Fill in the street, city, postcode, country and a phone number." };
   }
 
-  const docs = await listDocuments((await getCurrentUser()).id);
-  const written = docs.filter((d) => d.gameDay && d.words > 0);
-  const { pages } = bookStats(written.map((d) => ({ gameDay: d.gameDay!, words: d.words, chars: d.chars, pastedPct: d.pastedPct })));
+  // Priced on the pages the book really comes to once it is laid out, not an estimate.
+  const { pages } = await interiorPdf((await getCurrentUser()).id);
   try {
-    return { values, quote: await quoteBook({ pages, address, shipping: toShippingLevel(form.get("shipping")) }), pages };
+    // Only the price goes back to the page; what the printer charges stays on the server.
+    const cost = await quoteBook({ pages, address, shipping: toShippingLevel(form.get("shipping")) });
+    return { values, price: { amount: bookPrice(cost.total), currency: cost.currency }, pages };
   } catch (err) {
     if (err instanceof LuluError) return { values, error: err.message };
     throw err;
