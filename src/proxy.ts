@@ -24,5 +24,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except the build's own files and the photographs.
-  matcher: ["/((?!_next/static|_next/image|photos/|favicon\\.ico|icon\\.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|photos/|favicon\\.ico|icon\\.png|apple-icon\\.png).*)"],
 };

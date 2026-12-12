@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { BRAIN_SIZE, CAUDATE } from "./brain";
+import { Mark } from "./Mark";
 
 /**
  * The logo: the word "critiq" set in Helvetica Neue, tightly tracked.
@@ -7,6 +8,16 @@ import { BRAIN_SIZE, CAUDATE } from "./brain";
  */
 export function Logo({ size = "sm", className = "" }: { size?: "sm" | "md" | "lg"; className?: string }) {
   return <span className={`logo logo-${size} ${className}`}>critiq</span>;
+}
+
+/** The big logo with the mark at the top right of its q, like a power: the top left of the home page and of the pages reached from it. */
+export function LogoWithMark() {
+  return (
+    <span className="logo-pair">
+      <Logo size="lg" />
+      <Mark />
+    </span>
+  );
 }
 
 /** Kept for older call sites: the same as the logo. */

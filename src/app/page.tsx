@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cache, Suspense } from "react";
-import { Logo } from "@/features/brand/Brand";
+import { LogoWithMark } from "@/features/brand/Brand";
 import { BrainRegions } from "@/features/brand/BrainRegions";
 import { Pronounced } from "@/features/brand/Pronounced";
 import { BOOK_DAYS, BOOK_FORMAT, bookStats } from "@/features/book/book";
@@ -117,7 +117,7 @@ export default function HomePage() {
       {/* On wide screens: the logo, the sections and the two ways to start, stacked large down the left. */}
       <aside className="fixed top-7 left-8 z-10 hidden min-[1120px]:block">
         <a href="#top" className="block" aria-label="critiq, back to the top">
-          <Logo size="lg" />
+          <LogoWithMark />
         </a>
         <Pronounced />
         <Suspense fallback={<HomeNavFallback className="mt-8" guest={<RailNav items={SECTIONS} className="mt-8" />} />}>
@@ -148,7 +148,7 @@ export default function HomePage() {
       >
         <header>
           <div className="min-[1120px]:hidden">
-            <Logo size="lg" />
+            <LogoWithMark />
             <Pronounced />
             <Suspense fallback={<HomeNavFallback row className="mt-5" guest={<RailNav items={SECTIONS} row className="mt-5" />} />}>
               <HomeNav row className="mt-5" />

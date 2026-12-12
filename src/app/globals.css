@@ -91,6 +91,76 @@ body {
   font-size: var(--logo-lg);
 }
 
+/* The big logo with the mark at the top right of its q, like a power. */
+.logo-pair {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  font-size: var(--logo-lg);
+  line-height: 0;
+}
+/* The mark: a head in profile, solid black. The drawing has room above the
+   head for three dashes, so it is placed by where the head itself should sit. */
+.mark {
+  position: absolute;
+  left: calc(100% - 0.02em);
+  top: -0.09em;
+  height: 0.44em;
+  color: var(--color-ink);
+  overflow: visible;
+  pointer-events: none;
+}
+/* The thought (started by src/features/brand/Mark.tsx, once a minute): three dashes
+   spring up over the crown, the head shakes while its mouth drops open, the
+   dashes go, and it is at rest again. */
+.mark[data-think] .mark-shake {
+  transform-origin: 55% 85%;
+  animation: mark-shake 760ms ease-in-out 120ms both;
+}
+.mark-dash {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.mark[data-think] .mark-dash {
+  animation:
+    mark-dash-in 200ms var(--ease-out) calc(var(--i) * 70ms) forwards,
+    mark-dash-out 320ms ease-in 1150ms forwards;
+}
+@keyframes mark-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: rotate(-9deg);
+  }
+  38% {
+    transform: rotate(7deg);
+  }
+  58% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes mark-dash-in {
+  from {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mark-dash-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Headers: large, medium weight, set close. */
 .head {
   font-family: var(--font-ui);
